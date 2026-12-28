@@ -2711,6 +2711,8 @@ body {
   overflow-wrap: anywhere;
   word-break: break-word;
   max-width: 100%;
+  /* clear the path badge pinned to the tile's top-right corner */
+  margin-top: 22px;
   font-size: var(--text-sm);
   font-weight: 750;
   line-height: 1.2;
