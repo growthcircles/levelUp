@@ -1,5 +1,4 @@
 // UNIQUE_MARKER_12345
-import type { ComponentType } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -10,13 +9,6 @@ import { DEMO_COURSES } from "../../lib/content/demo-catalogue.ts";
 import { learnerHeaderProps } from "../../lib/auth/header-props.ts";
 import { AppHeader } from "../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../components/learner/BottomNav.tsx";
-import {
-  BulbIcon,
-  ClipboardCheckIcon,
-  PinIcon,
-  SparkleIcon,
-  UsersIcon,
-} from "../../components/ui/Icons.tsx";
 
 /** A deterministic hue per course so every card reads as its own colour. */
 function courseHue(name: string): number {
@@ -24,17 +16,6 @@ function courseHue(name: string): number {
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
   return Math.abs(h) % 360;
 }
-
-type TopicIcon = ComponentType<{ size?: number }>;
-
-/** A fixed icon per course, so the four subjects read as four shapes rather
- *  than the same picture recoloured. */
-const ICON_BY_KEY: Record<string, TopicIcon> = {
-  merchandising: ClipboardCheckIcon,
-  "van-sales": PinIcon,
-  "b2b-sales": UsersIcon,
-  marketing: SparkleIcon,
-};
 
 /**
  * Home: the course catalogue.
@@ -71,9 +52,8 @@ export default async function HomePage() {
 
         <section className="course-picker" aria-label="Your courses">
           {DEMO_COURSES.map((course) => {
-            const Icon = ICON_BY_KEY[course.key] ?? BulbIcon;
             const hue = courseHue(course.name);
-            // Darkened stops keep the white icon, title and % above 4.5 contrast
+            // Darkened stops keep the white title and % above 4.5 contrast
             // on every hue, including the yellows.
             const gradient = `linear-gradient(160deg, hsl(${hue} 58% 26%), hsl(${hue} 52% 32%))`;
 
@@ -99,9 +79,6 @@ export default async function HomePage() {
                   <span className="course-tile-path">
                     {course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}
                   </span>
-                  <span className="course-tile-icon" aria-hidden="true">
-                    <Icon size={44} />
-                  </span>
                   <span className="course-tile-name">{course.name}</span>
                   <span className="course-tile-progress" aria-hidden="true">
                     <span className="course-tile-bar">
@@ -126,9 +103,6 @@ export default async function HomePage() {
               >
                 <span className="course-tile-path">
                   {course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}
-                </span>
-                <span className="course-tile-icon" aria-hidden="true">
-                  <Icon size={44} />
                 </span>
                 <span className="course-tile-name">{course.name}</span>
               </div>
