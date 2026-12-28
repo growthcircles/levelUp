@@ -94,8 +94,11 @@ export default async function HomePage() {
                   href={bc ? `/courses/${bc.programmeId}` : "/home"}
                   className="course-tile"
                   style={{ background: gradient }}
-                  aria-label={`${course.name}, ${progress}% complete`}
+                  aria-label={`${course.name}, ${course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}, ${progress}% complete`}
                 >
+                  <span className="course-tile-path">
+                    {course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}
+                  </span>
                   <span className="course-tile-icon" aria-hidden="true">
                     <Icon size={44} />
                   </span>
@@ -119,8 +122,11 @@ export default async function HomePage() {
                 key={course.key}
                 className="course-tile"
                 style={{ background: gradient, pointerEvents: "none" }}
-                aria-label={course.name}
+                aria-label={`${course.name}, ${course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}`}
               >
+                <span className="course-tile-path">
+                  {course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}
+                </span>
                 <span className="course-tile-icon" aria-hidden="true">
                   <Icon size={44} />
                 </span>
