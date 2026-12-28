@@ -121,7 +121,7 @@ async function insertQuestion(q, programmeId, topicId, subtopicId, sortOrder) {
 
 const ADMIN_EMAIL = "owner@gameplan.test";
 const ADMIN_PASSWORD = "levelup-admin-2026";
-const LEARNER_PASSWORD = "shelf-check-2026";
+const LEARNER_PASSWORD = "levelup123";
 
 console.log("Seeding demo data ...\n");
 

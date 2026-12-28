@@ -28,7 +28,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const mobile = process.env.DEMO_LOGIN_MOBILE ?? "+966501234567";
-  const password = process.env.DEMO_LOGIN_PASSWORD ?? "shelf-check-2026";
+  const password = process.env.DEMO_LOGIN_PASSWORD ?? "levelup123";
 
   // A separate bucket, so demo traffic never consumes a real learner's allowance.
   const ip =
