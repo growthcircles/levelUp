@@ -75,6 +75,18 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
+  /* Full-height column so the sticky bottom nav rests on the viewport floor
+     even when the page content is shorter than the screen. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The page content grows to fill the space between the header and the nav. */
+body > main.shell {
+  flex: 1 0 auto;
+  width: 100%;
 }
 
 /* ---------------------------------------------------------------- type */
@@ -1394,9 +1406,7 @@ textarea {
 /* ----------------------------------------------------------- bottom nav */
 
 .bottom-nav {
-  position: fixed;
-  left: 0;
-  right: 0;
+  position: sticky;
   bottom: 0;
   z-index: 50;
   display: flex;
@@ -1544,18 +1554,6 @@ textarea {
 
 /* Mobile first. On a wide screen the app is a phone-width column on a tinted
    page, rather than a narrow ribbon floating in empty space. */
-@media (max-width: 899px) {
-  /* Keep the learner bottom nav pinned and above the page on phone viewports,
-     including simulator frames that render below browser chrome. */
-  .bottom-nav {
-    position: fixed;
-    inset: auto 0 0 0;
-    width: auto;
-    display: flex;
-    z-index: 1000;
-  }
-}
-
 @media (min-width: 900px) {
   body {
     background: #eef2f4;
@@ -1581,10 +1579,9 @@ textarea {
   }
 
   .bottom-nav {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
     width: 460px;
+    margin-left: auto;
+    margin-right: auto;
     border-radius: 0 0 18px 18px;
     border-left: 1px solid var(--line);
     border-right: 1px solid var(--line);
