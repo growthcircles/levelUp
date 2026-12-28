@@ -17,7 +17,7 @@ export function BottomNav({
   current,
   courseId,
 }: {
-  current: "home" | "missions" | "leaderboard" | "profile";
+  current: "home" | "missions" | "progress" | "leaderboard" | "profile";
   /**
    * The course the learner is currently viewing, when the page is course scoped.
    * Carried into the Missions link so switching screens does not silently switch
@@ -26,7 +26,7 @@ export function BottomNav({
   courseId?: string;
 }) {
   const items: Array<{
-    key: "home" | "missions" | "leaderboard" | "profile";
+    key: "home" | "progress" | "leaderboard" | "profile";
     href: string;
     label: string;
     icon: AppIconName;
@@ -38,10 +38,10 @@ export function BottomNav({
       icon: "today",
     },
     {
-      key: "missions",
-      href: courseId ? `/missions?course=${courseId}` : "/missions",
-      label: "Missions",
-      icon: "mission",
+      key: "progress",
+      href: "/progress",
+      label: "Progress",
+      icon: "progress",
     },
     {
       key: "leaderboard",

@@ -61,7 +61,7 @@ export default async function CoursePage({
       <AppHeader {...learnerHeaderProps(learner, null)} />
       <main className="shell">
         <Link className="course-back" href="/home">
-          <ArrowLeftInlineIcon size={15} /> All courses
+          <ArrowLeftInlineIcon size={15} /> Back to courses
         </Link>
 
         {place ? (

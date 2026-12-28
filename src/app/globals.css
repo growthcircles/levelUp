@@ -1706,8 +1706,9 @@ body {
 
 /* ---------------------------------------------------- option cards */
 
-/* Answer options are solid buttons with a deep shadow, so they stand out on a
-   phone screen. White on the teal fill clears 4.5 contrast. */
+/* Options are quiet white cards so the teal Continue button reads as the
+   primary action. The chosen option gets the teal tint, never the same
+   fill as the submit button. */
 .opt-card {
   display: flex;
   align-items: center;
@@ -1716,22 +1717,22 @@ body {
   text-align: left;
   font: inherit;
   font-size: var(--text-base);
-  color: #ffffff;
-  background: linear-gradient(160deg, var(--teal-fill) 0%, var(--teal-deep) 100%);
-  border: 2px solid var(--teal-deep);
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
   border-radius: var(--radius);
   padding: 16px;
   margin-bottom: 12px;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(14, 123, 126, 0.3);
+  box-shadow: var(--shadow-sm);
   transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease,
     transform 80ms ease;
 }
 
 .opt-card:hover:not(:disabled),
 .opt-card:focus-visible {
-  border-color: var(--navy);
-  box-shadow: 0 8px 20px rgba(23, 47, 68, 0.34);
+  border-color: var(--teal);
+  box-shadow: 0 8px 20px rgba(23, 47, 68, 0.18);
   transform: translateY(-1px);
 }
 
@@ -1744,9 +1745,10 @@ body {
 }
 
 .opt-card.is-chosen {
-  border-color: #ffffff;
-  background: linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
-  box-shadow: 0 0 0 3px rgba(19, 152, 155, 0.28), 0 8px 20px rgba(23, 47, 68, 0.34);
+  border-color: var(--teal);
+  background: var(--teal-tint);
+  color: var(--navy-deep);
+  box-shadow: 0 0 0 3px rgba(19, 152, 155, 0.18);
 }
 
 .opt-letter {
@@ -1756,15 +1758,17 @@ body {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--canvas);
+  border: 1px solid var(--line);
   color: var(--teal-deep);
   font-weight: 750;
   font-size: var(--text-sm);
 }
 
 .opt-card.is-chosen .opt-letter {
-  background: #ffffff;
-  color: var(--navy-deep);
+  background: var(--teal-fill);
+  border-color: var(--teal-fill);
+  color: #ffffff;
 }
 
 .opt-text {
@@ -1773,9 +1777,71 @@ body {
 
 .opt-check {
   flex: 0 0 auto;
-  color: #ffffff;
+  color: var(--teal-deep);
   display: grid;
   place-items: center;
+}
+
+/* Continue while nothing is chosen yet: visibly inert. */
+.btn:disabled,
+.btn-gradient:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* "Rewatch intro video" link shown to returning learners in place of the
+   video player. */
+.rewatch-link {
+  display: inline-block;
+  margin: 2px 0 14px;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--teal-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Resume hint on a started course tile. */
+.course-tile-resume {
+  font-size: 11px;
+  font-weight: 650;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 2px;
+}
+
+/* The four lesson components on the lesson intro page (owner-approved copy). */
+.lesson-components {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lesson-components h2 {
+  font-size: var(--text-base);
+  margin-bottom: 10px;
+}
+
+.lesson-components ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.lesson-components li {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.lesson-components li strong {
+  display: block;
+  color: var(--navy);
+  font-size: var(--text-sm);
 }
 
 /* ------------------------------------------------- confidence cards */
@@ -2671,11 +2737,16 @@ body {
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
-/* Path badge: semi-transparent so the tile's hue shows through. */
+/* Path badge: semi-transparent so the tile's hue shows through, centred on the
+   tile so it reads as part of the card rather than a corner sticker. */
 .course-tile-path {
   position: absolute;
   top: 8px;
-  right: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 2px 7px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.22);

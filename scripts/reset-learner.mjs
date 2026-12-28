@@ -44,8 +44,6 @@ console.log(`Resetting ${learner.full_name} (${learner.id})`);
 
 const cleanup = [
   ["attempts", "learner_id"],
-  ["Daily Challenge_items", null],
-  ["Daily Challenges", "learner_id"],
   ["question_states", "learner_id"],
   ["points_ledger", "learner_id"],
   ["learner_badges", "learner_id"],
@@ -54,14 +52,16 @@ const cleanup = [
   ["mission_submissions", "learner_id"],
 ];
 
-// Daily Challenge_items has no learner column; remove it via the Daily Challenges being deleted.
-const { data: Daily ChallengeRows } = await service
-  .from("Daily Challenges")
+// DailyChallenge_items has no learner column; remove it via the challenges being deleted.
+const { data: challengeRows } = await service
+  .from("DailyChallenges")
   .select("id")
   .eq("learner_id", learner.id);
-for (const Daily Challenge of Daily ChallengeRows ?? []) {
-  await service.from("Daily Challenge_items").delete().eq("Daily Challenge_id", Daily Challenge.id);
+for (const challenge of challengeRows ?? []) {
+  await service.from("DailyChallenge_items").delete().eq("DailyChallenge_id", challenge.id);
 }
+
+await service.from("DailyChallenges").delete().eq("learner_id", learner.id);
 
 for (const [table, column] of cleanup) {
   if (!column) continue;

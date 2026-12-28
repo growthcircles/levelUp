@@ -36,6 +36,32 @@ export function LessonIntro({ courseId, lesson, questions, DailyChallengeId, isB
   if (!showQuestions) {
     return (
       <>
+        {/* The four components every lesson runs through, in plain words
+            (owner-approved copy, Dec 2026). Shown once, then out of the way. */}
+        <section className="lesson-components" aria-label="How this lesson works">
+          <h2>How this lesson works</h2>
+          <ul>
+            <li>
+              <strong>Watch</strong>
+              A short video for each topic. Watch it fully — everything you need
+              comes from it.
+            </li>
+            <li>
+              <strong>Learn</strong>
+              Answer the day&apos;s questions based on what you watched.
+            </li>
+            <li>
+              <strong>Try</strong>
+              A practice activity to rehearse the skill before you use it for
+              real. Mistakes are safe here.
+            </li>
+            <li>
+              <strong>Show</strong>
+              Apply it on the job and prove it — that is how we know the
+              learning landed.
+            </li>
+          </ul>
+        </section>
         <p className="lesson-intro">{getLessonIntro(lesson.name, lessonMode)}</p>
         {!isRewind && <CourseVideo title={lesson.name} onEnded={() => setVideoEnded(true)} />}
         {(videoEnded || isRewind) ? (

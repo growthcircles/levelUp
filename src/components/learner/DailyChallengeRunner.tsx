@@ -271,9 +271,9 @@ export function DailyChallengeRunner({
     <main className="shell">
       <Link
         className="course-back"
-        href={courseId ? `/courses/${courseId}/lessons` : "/home"}
+        href={courseId ? `/home?course=${courseId}` : "/home"}
       >
-        <ArrowLeftInlineIcon size={15} /> Back
+        <ArrowLeftInlineIcon size={15} /> Back to courses
       </Link>
       <header className="lesson-head">
         <p className="eyebrow">
@@ -474,11 +474,23 @@ export function DailyChallengeRunner({
               ))}
             </div>
           ) : null}
-          {state.phase === "question" && q.questionType !== "single_choice" && (q.questionType !== "fill_blank" || blanksComplete) ? (
+          {/* Continue stays inert until the learner has actually chosen something:
+              at least one option for multiple choice, every blank filled, every
+              item bucketed. Ordering starts in a valid state, so it may proceed. */}
+          {state.phase === "question" && q.questionType !== "single_choice" ? (
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => dispatch({ type: "confirm_selection" })}
+              disabled={
+                (q.questionType === "multi_choice" && state.selectedIndices.length === 0) ||
+                (q.questionType === "fill_blank" && !blanksComplete) ||
+                (q.questionType === "categorise" &&
+                  categoriseBody !== null &&
+                  state.bucketByItem
+                    ? Object.keys(state.bucketByItem).length < categoriseBody.items.length
+                    : q.questionType === "categorise")
+              }
             >
               Continue
             </button>
@@ -558,15 +570,11 @@ export function DailyChallengeRunner({
           </div>
           {!state.feedback.correct ? (
             <div className="answer-reveal">
-              <span className="muted">The answer was</span>
+              <span className="muted">The correct answer was</span>
               <br />
               <strong>
-                {/*
-                  The letter and the text both come from the served order, which
-                  is what the learner saw. Previously this used the canonical index
-                  against the shuffled list, so it named the wrong option.
-                */}
-                {String.fromCharCode(65 + state.feedback.correctServedIndex)}.{" "}
+                {/* Only the exact wording the learner saw, never the full option
+                    list and never the canonical position. */}
                 {state.feedback.correctText ||
                   q.options[state.feedback.correctServedIndex] ||
                   ""}
@@ -676,7 +684,7 @@ function DailyChallengeComplete({
         </a>
       ) : (
         <a className="btn btn-primary" href={homeHref}>
-          Back to home
+          Back to courses
         </a>
       )}
     </section>

@@ -80,6 +80,11 @@ export default async function HomePage() {
                     {course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}
                   </span>
                   <span className="course-tile-name">{course.name}</span>
+                  {bc?.started ? (
+                    <span className="course-tile-resume">
+                      Day {bc.dayOfProgramme} · Continue where you left off
+                    </span>
+                  ) : null}
                   <span className="course-tile-progress" aria-hidden="true">
                     <span className="course-tile-bar">
                       <span

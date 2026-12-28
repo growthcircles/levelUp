@@ -156,7 +156,7 @@ export function DailyChallengeScreen({
     return (
       <main className="shell">
         <Link className="course-back" href="/home">
-          <ArrowLeftInlineIcon size={15} /> All courses
+          <ArrowLeftInlineIcon size={15} /> Back to courses
         </Link>
         <p className="eyebrow">{intro.courseName}</p>
         <h1 style={{ fontSize: 28, lineHeight: 1.2, marginBottom: 12 }}>
@@ -242,11 +242,10 @@ export function DailyChallengeScreen({
     return (
       <main className="shell">
         <p className="eyebrow">LevelUp</p>
-        <h1>Today is done</h1>
+        <h1>That&apos;s it for today. Nice work!</h1>
         <p>{view.message}</p>
-        <p className="muted">Next DailyChallenge: {view.nextAvailableOn}</p>
         <a className="btn btn-primary" href={homeHref}>
-          Go to your home screen
+          Back to courses
         </a>
       </main>
     );

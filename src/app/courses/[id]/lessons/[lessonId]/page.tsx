@@ -58,7 +58,7 @@ export default async function CourseLessonPage({
         <AppHeader {...learnerHeaderProps(learner, null)} />
         <main className="shell">
           <Link className="course-back" href={`/courses/${id}/lessons`}>
-            <ArrowLeftInlineIcon size={15} /> All lessons
+            <ArrowLeftInlineIcon size={15} /> Back to lessons
           </Link>
           <h1 className="lesson-title">{lesson.name}</h1>
           <p className="muted">
@@ -80,7 +80,7 @@ export default async function CourseLessonPage({
       <AppHeader {...learnerHeaderProps(learner, null)} />
       <main className="shell">
         <Link className="course-back" href={`/courses/${id}/lessons`}>
-          <ArrowLeftInlineIcon size={15} /> All lessons
+          <ArrowLeftInlineIcon size={15} /> Back to lessons
         </Link>
         <h1 className="lesson-title">{lesson.name}</h1>
         <LessonIntro

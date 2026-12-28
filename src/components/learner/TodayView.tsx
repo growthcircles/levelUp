@@ -89,14 +89,12 @@ export function TodayView({
         <PinIcon size={17} /> {home.programmeName}
       </p>
 
-      <h1 style={{ fontSize: 26, lineHeight: 1.18, marginBottom: 16 }}>
-        {home.isFirstEver
-          ? "Your first DailyChallenge is ready"
-          : home.DailyChallengeDoneToday
-            ? "Today is done"
-            : "Today's DailyChallenge is ready"}
-      </h1>
-      <CourseVideo title={home.programmeName ?? ""} />
+      {home.isFirstEver ? <CourseVideo title={home.programmeName ?? ""} /> : null}
+      {!home.isFirstEver ? (
+        <Link className="rewatch-link" href={`/courses/${courseId}/video-intro`}>
+          Rewatch intro video
+        </Link>
+      ) : null}
 
       <DayBar day={home.dayOfProgramme} total={home.programmeWorkingDays} />
 
@@ -108,11 +106,8 @@ export function TodayView({
           <p className="eyebrow eyebrow-icon">
             <TickIcon size={13} /> DONE FOR TODAY
           </p>
-          <h2>You finished today&apos;s DailyChallenge</h2>
-          <p>
-            Your next DailyChallenge is ready tomorrow. A working day you miss uses one
-            grace day before the streak breaks.
-          </p>
+          <h2>That&apos;s it for today. Nice work!</h2>
+          <p>Come back tomorrow for your next topic.</p>
         </section>
       ) : (
         <section className="card card-start">
@@ -120,7 +115,7 @@ export function TodayView({
             <AppIcon name="DailyChallenge" size={52} />
           </span>
           <p className="eyebrow eyebrow-icon">
-            <BoltIcon size={13} /> TODAY&apos;S DailyChallenge
+            <BoltIcon size={13} /> TODAY&apos;S CHALLENGE
           </p>
           <h2>Eight questions, four minutes</h2>
           <p>
@@ -128,8 +123,8 @@ export function TodayView({
             score mean something.
           </p>
           <div style={{ marginTop: 14 }}>
-            <Link className="btn-gradient" href={`/courses/${courseId}/lessons`}>
-              Begin today&apos;s lesson <ArrowInlineIcon size={18} />
+            <Link className="btn-gradient" href={`/learn?course=${courseId}&start=1`}>
+              Begin <ArrowInlineIcon size={18} />
             </Link>
           </div>
         </section>

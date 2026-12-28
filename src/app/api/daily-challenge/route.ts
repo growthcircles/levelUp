@@ -4,6 +4,7 @@ import { currentLearner, localDateIn } from "../../../lib/auth/session.ts";
 import { LIMITS, rateLimit } from "../../../lib/auth/rate-limit.ts";
 import { serveBurst } from "../../../lib/services/lesson.ts";
 import { SupabaseLessonRepository } from "../../../lib/services/supabase-lesson-repo.ts";
+import { createServiceClient } from "../../../lib/supabase/service.ts";
 
 /**
  * Serve today's DailyChallenge.
@@ -42,7 +43,25 @@ export async function POST(request: Request): Promise<NextResponse> {
     const url = new URL(request.url);
     const course = url.searchParams.get("course") ?? undefined;
 
-    const result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
+    let result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
+
+    // DEMO_UNLIMITED=1 lifts the once-per-day gate for presentations only:
+    // clear this learner's completed challenges (items and attempts first —
+    // they key off the challenge id) and serve again. Switch off between
+    // engagements; real learners never hit this path without the flag.
+    if (result.kind === "already_completed" && process.env.DEMO_UNLIMITED === "1") {
+      const service = createServiceClient();
+      const { data: rows } = await service
+        .from("DailyChallenges")
+        .select("id")
+        .eq("learner_id", learner.learnerId);
+      for (const row of rows ?? []) {
+        await service.from("DailyChallenge_items").delete().eq("DailyChallenge_id", row.id);
+        await service.from("attempts").delete().eq("DailyChallenge_id", row.id);
+      }
+      await service.from("DailyChallenges").delete().eq("learner_id", learner.learnerId);
+      result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
+    }
 
     switch (result.kind) {
       case "served":
@@ -52,7 +71,8 @@ export async function POST(request: Request): Promise<NextResponse> {
           {
             status: "already_completed",
             nextAvailableOn: result.nextAvailableOn.toISOString().slice(0, 10),
-            message: "Today's DailyChallenge is done. Your questions are waiting tomorrow.",
+            message:
+              "That's it for today. Nice work! Come back tomorrow for your next topic.",
           },
           { status: 200 },
         );

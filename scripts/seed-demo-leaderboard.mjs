@@ -86,7 +86,7 @@ for (const row of DEMO_LEARNERS) {
 
   const { error: pointsError } = await service.from("points_ledger").insert({
     learner_id: id,
-    source_type: "Daily Challenge_complete",
+    source_type: "DailyChallenge_complete",
     source_id: randomUUID(),
     base_points: row.points,
     awarded_at: now,
@@ -116,11 +116,11 @@ await service
   .from("points_ledger")
   .delete()
   .eq("learner_id", demo.id)
-  .eq("source_type", "Daily Challenge_complete")
+  .eq("source_type", "DailyChallenge_complete")
   .eq("source_id", DEMO_SOURCE_ID);
 const { error: demoPointsError } = await service.from("points_ledger").insert({
   learner_id: demo.id,
-  source_type: "Daily Challenge_complete",
+  source_type: "DailyChallenge_complete",
   source_id: DEMO_SOURCE_ID,
   base_points: 170,
   awarded_at: now,
