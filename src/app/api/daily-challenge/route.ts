@@ -46,20 +46,26 @@ export async function POST(request: Request): Promise<NextResponse> {
     let result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
 
     // DEMO_UNLIMITED=1 lifts the once-per-day gate for presentations only:
-    // clear this learner's completed challenges (items and attempts first —
-    // they key off the challenge id) and serve again. Switch off between
-    // engagements; real learners never hit this path without the flag.
+    // clear ONLY today's challenge (items and attempts first —
+    // they key off the challenge id). Earlier history is KEPT so the course
+    // stays marked "started" — wiping it re-triggered the whole first-visit
+    // flow (welcome, video, pre-course) on every refresh (owner review).
     if (result.kind === "already_completed" && process.env.DEMO_UNLIMITED === "1") {
       const service = createServiceClient();
       const { data: rows } = await service
         .from("DailyChallenges")
         .select("id")
-        .eq("learner_id", learner.learnerId);
+        .eq("learner_id", learner.learnerId)
+        .eq("local_date", today.toISOString().slice(0, 10));
       for (const row of rows ?? []) {
         await service.from("DailyChallenge_items").delete().eq("DailyChallenge_id", row.id);
         await service.from("attempts").delete().eq("DailyChallenge_id", row.id);
       }
-      await service.from("DailyChallenges").delete().eq("learner_id", learner.learnerId);
+      await service
+        .from("DailyChallenges")
+        .delete()
+        .eq("learner_id", learner.learnerId)
+        .eq("local_date", today.toISOString().slice(0, 10));
       result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
     }
 
