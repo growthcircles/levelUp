@@ -1633,6 +1633,34 @@ body {
   padding-right: 16px;
 }
 
+/* Phones: the sheet IS the screen. Below 700px the framed mockup look (tinted
+   page + rounded card with gaps) would waste space and read as a broken
+   layout, so the app runs edge to edge instead. Desktop keeps the frame. */
+@media (max-width: 699px) {
+  body {
+    background: var(--canvas);
+  }
+
+  .appbar {
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .shell {
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .login-shell {
+    border-radius: 0;
+    margin: 0;
+  }
+}
+
 /* -------------------------------------------------- segmented progress */
 
 .seg-track {
