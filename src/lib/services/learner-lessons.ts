@@ -30,6 +30,72 @@ export interface LessonProgress {
   lessons: LessonSummary[];
 }
 
+/** One topic inside a lesson (a subtopic of the programme's topics table). */
+export interface LessonTopicSummary {
+  id: string;
+  name: string;
+  total: number;
+  answered: number;
+  completed: boolean;
+}
+
+/**
+ * The topics inside one lesson, with the learner's progress through each.
+ * Used by the lesson intro page so it can list the lesson's four topics the
+ * same way the course intro lists its four lessons.
+ */
+export async function loadLessonTopics(
+  learnerId: string,
+  topicId: string,
+  db: Db = createServiceClient(),
+): Promise<LessonTopicSummary[]> {
+  const { data: subs } = await db
+    .from("subtopics")
+    .select("id, name, sort_order")
+    .eq("topic_id", topicId)
+    .order("sort_order", { ascending: true });
+  if (!subs?.length) return [];
+
+  const subIds = subs.map((s) => s.id as string);
+  const { data: questions } = await db
+    .from("questions")
+    .select("id, subtopic_id")
+    .eq("topic_id", topicId)
+    .in("subtopic_id", subIds);
+
+  const questionIds = (questions ?? []).map((q) => q.id as string);
+  let attemptRows: Array<{ question_id: string }> = [];
+  if (questionIds.length) {
+    const { data } = await db
+      .from("attempts")
+      .select("question_id")
+      .eq("learner_id", learnerId)
+      .in("question_id", questionIds);
+    attemptRows = data ?? [];
+  }
+  const answeredIds = new Set(attemptRows.map((a) => a.question_id));
+
+  const bySub = new Map<string, string[]>();
+  for (const q of questions ?? []) {
+    const sid = q.subtopic_id as string;
+    const list = bySub.get(sid);
+    if (list) list.push(q.id as string);
+    else bySub.set(sid, [q.id as string]);
+  }
+
+  return subs.map((s) => {
+    const ids = bySub.get(s.id as string) ?? [];
+    const answered = ids.filter((id) => answeredIds.has(id)).length;
+    return {
+      id: s.id as string,
+      name: s.name as string,
+      total: ids.length,
+      answered,
+      completed: ids.length > 0 && answered >= ids.length,
+    };
+  });
+}
+
 /**
  * The lesson-by-lesson progress for one course, so the learner can see the four
  * lessons, which one is current, and which are already done.

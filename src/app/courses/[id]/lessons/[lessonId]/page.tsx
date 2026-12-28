@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { currentLearner, localDateIn } from "../../../../../lib/auth/session.ts";
-import { loadLessonProgress } from "../../../../../lib/services/learner-lessons.ts";
+import { loadLessonProgress, loadLessonTopics } from "../../../../../lib/services/learner-lessons.ts";
 import { listLearnerCourses } from "../../../../../lib/services/learner-courses.ts";
 import { serveBurst } from "../../../../../lib/services/lesson.ts";
 import type { ServedQuestion } from "../../../../../lib/services/lesson.ts";
@@ -46,6 +46,10 @@ export default async function CourseLessonPage({
   const lesson = progress.lessons.find((l) => l.id === lessonId);
   if (!lesson) notFound();
 
+  // The lesson's topics, so the intro card can list them like the course
+  // intro lists its lessons (owner review, Dec 2026).
+  const topics = await loadLessonTopics(learner.learnerId, lesson.id);
+
   const repo = new SupabaseLessonRepository();
   const result = await serveBurst(repo, learner.learnerId, {
     today: localDateIn(learner.timezone),
@@ -82,7 +86,6 @@ export default async function CourseLessonPage({
         <Link className="course-back" href={`/courses/${id}/lessons`}>
           <ArrowLeftInlineIcon size={15} /> Back to lessons
         </Link>
-        <h1 className="lesson-title">{lesson.name}</h1>
         <LessonIntro
           courseId={id}
           lesson={lesson}
@@ -91,6 +94,7 @@ export default async function CourseLessonPage({
           isBaseline={burst.isBaseline}
           answered={burst.answered}
           mode={mode}
+          topics={topics}
         />
       </main>
       <BottomNav current="home" courseId={id} />

@@ -25,17 +25,15 @@ export function LessonProgress({
   mode?: "forward" | "rewind";
 }) {
   const isRewind = mode === "rewind";
-  // The first element is the current lesson/topic; track it separately.
-  const currentLesson = lessons.find((l) => l.active);
 
   return (
     <section className="card welcome-card">
-      <h1 className="lesson-title">{currentLesson?.name ?? courseName}</h1>
-      {/* Intro paragraph for the selected lesson itself */}
-      <p className="lesson-body">
+      <h1 className="welcome-title">{courseName}</h1>
+      {/* Intro paragraph for the course itself */}
+      <p className="lede">
         {isRewind
-          ? "You're reinforcing these topics from your training. These lessons revisit each topic."
-          : `Welcome to ${currentLesson?.name ?? courseName}. This lesson covers ${lessons.length} topics.`}
+          ? "You've attended the training for this course. These lessons revisit each topic so you can refresh it."
+          : `Four lessons, one per week. Open the first lesson to begin.`}
       </p>
 
       {lessons.length > 0 ? (
