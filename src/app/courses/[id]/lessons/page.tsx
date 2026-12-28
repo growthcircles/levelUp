@@ -33,6 +33,15 @@ export default async function CourseLessonsPage({
   const course = courses?.courses.find((c) => c.programmeId === id);
   if (!course) notFound();
 
+  // Sequence enforcement (owner review, Dec 2026): a Forward learner who has
+  // not started cannot reach the lessons list — not by URL, not by back
+  // navigation into a cached page. They belong on the course intro, which
+  // leads through the video and the pre-course assessment first. Rewind
+  // learners revisit material and go straight to lessons, as before.
+  if (course.mode === "forward" && !course.started) {
+    redirect(`/courses/${id}/welcome`);
+  }
+
   const progress = await loadLessonProgress(learner.learnerId, id);
   if (!progress) notFound();
 

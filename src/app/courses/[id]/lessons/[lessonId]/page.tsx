@@ -40,6 +40,13 @@ export default async function CourseLessonPage({
   if (!course) notFound();
   const mode = course.mode;
 
+  // Same sequence gate as the lessons list: a Forward learner who has not
+  // started belongs on the course intro, never dropped straight into a
+  // lesson by a stale back-navigation or a typed URL.
+  if (mode === "forward" && !course.started) {
+    redirect(`/courses/${id}/welcome`);
+  }
+
   const progress = await loadLessonProgress(learner.learnerId, id);
   if (!progress) notFound();
 
