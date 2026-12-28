@@ -1,0 +1,200 @@
+import "server-only";
+
+import type { SessionQuestion } from "../domain/lesson-session.ts";
+import type { QuestionBody } from "../domain/question-types.ts";
+import { createServiceClient } from "../supabase/service.ts";
+
+type Db = ReturnType<typeof createServiceClient>;
+
+/**
+ * One lesson (a topic) of a course, with the learner's journey through it.
+ *
+ * A lesson is one topic in the programme. It is complete once every question in
+ * that topic has been answered at least once, which is what the learner sees as
+ * "done" on the progress screen. Mastery (a rung of 3 or more) is carried too,
+ * for screens that want the deeper signal.
+ */
+export interface LessonSummary {
+  id: string;
+  name: string;
+  total: number;
+  answered: number;
+  mastered: number;
+  completed: boolean;
+  /** The lesson the learner is on: the first that is not yet complete. */
+  active: boolean;
+}
+
+export interface LessonProgress {
+  courseName: string;
+  lessons: LessonSummary[];
+}
+
+/**
+ * The lesson-by-lesson progress for one course, so the learner can see the four
+ * lessons, which one is current, and which are already done.
+ *
+ * Returns null when the learner is not on the course, so the page can 404 rather
+ * than show another programme's lessons.
+ */
+export async function loadLessonProgress(
+  learnerId: string,
+  programmeId: string,
+  db: Db = createServiceClient(),
+): Promise<LessonProgress | null> {
+  const { data: enrolment } = await db
+    .from("enrolments")
+    .select("programme_id, programme:programmes(name)")
+    .eq("learner_id", learnerId)
+    .in("status", ["active", "paused"])
+    .eq("programme_id", programmeId)
+    .maybeSingle();
+
+  if (!enrolment) return null;
+  const courseName =
+    (enrolment.programme as unknown as { name?: string } | null)?.name ?? "Your course";
+
+  const [{ data: topics }, { data: questions }] = await Promise.all([
+    db
+      .from("topics")
+      .select("id, name, sort_order")
+      .eq("programme_id", programmeId)
+      .order("sort_order", { ascending: true }),
+    db.from("questions").select("id, topic_id").eq("programme_id", programmeId),
+  ]);
+
+  const questionIds = (questions ?? []).map((q) => q.id as string);
+
+  const [attemptsResult, statesResult] = questionIds.length
+    ? await Promise.all([
+        db
+          .from("attempts")
+          .select("question_id")
+          .eq("learner_id", learnerId)
+          .in("question_id", questionIds),
+        db
+          .from("question_states")
+          .select("question_id, rung")
+          .eq("learner_id", learnerId)
+          .in("question_id", questionIds),
+      ])
+    : [{ data: [] as Array<{ question_id: string }> }, { data: [] as Array<{ question_id: string; rung: number }> }];
+
+  const answeredIds = new Set((attemptsResult.data ?? []).map((a) => a.question_id as string));
+  const masteredIds = new Set(
+    (statesResult.data ?? [])
+      .filter((s) => ((s.rung as number) ?? 0) >= 3)
+      .map((s) => s.question_id as string),
+  );
+
+  // Group the questions by topic once, rather than scanning per topic.
+  const byTopic = new Map<string, string[]>();
+  for (const q of questions ?? []) {
+    const topicId = q.topic_id as string;
+    const list = byTopic.get(topicId);
+    if (list) list.push(q.id as string);
+    else byTopic.set(topicId, [q.id as string]);
+  }
+
+  const base = (topics ?? []).map((topic) => {
+    const ids = byTopic.get(topic.id as string) ?? [];
+    const answered = ids.filter((id) => answeredIds.has(id)).length;
+    const mastered = ids.filter((id) => masteredIds.has(id)).length;
+    return {
+      id: topic.id as string,
+      name: topic.name as string,
+      total: ids.length,
+      answered,
+      mastered,
+      // A topic with no questions cannot be completed, so it is never "done".
+      completed: ids.length > 0 && answered >= ids.length,
+    };
+  });
+
+  const firstIncomplete = base.findIndex((lesson) => !lesson.completed);
+  const activeIndex =
+    firstIncomplete === -1 ? Math.max(0, base.length - 1) : firstIncomplete;
+
+  const lessons: LessonSummary[] = base.map((lesson, index) => ({
+    ...lesson,
+    active: index === activeIndex,
+  }));
+
+  return { courseName, lessons };
+}
+
+/**
+ * Load questions for a specific lesson (topic) of a course.
+ * Returns the questions in DB order with their correct answers for grading.
+ */
+/**
+ * Convert a raw DB row for a question into a SessionQuestion shape.
+ */
+function mapDbQuestionToSessionQuestion(row: Record<string, unknown>): SessionQuestion {
+  const questionType = row.question_type as SessionQuestion["questionType"];
+  // Since migration 0011 the type specific prompt data (options, prompt,
+  // items, buckets) lives in the body jsonb; options is only the legacy
+  // single choice column.
+  const typedBody = (row.body as Record<string, unknown> | null) ?? {};
+  let options: string[] = [];
+
+  // Build the body depending on question type.
+  let body: QuestionBody;
+  if (questionType === "single_choice" || questionType === "multi_choice") {
+    options =
+      (typedBody.options as string[] | undefined) ??
+      ((row.options as string[] | null) ?? []);
+    body = { options };
+  } else if (questionType === "fill_blank") {
+    body = {
+      prompt: typedBody.prompt as string,
+      accepted: (typedBody.accepted as string[][] | undefined) ?? [],
+    };
+  } else if (questionType === "ordering") {
+    body = { items: (typedBody.items as string[] | undefined) ?? [] };
+  } else if (questionType === "categorise") {
+    body = {
+      items: (typedBody.items as string[] | undefined) ?? [],
+      buckets: (typedBody.buckets as string[] | undefined) ?? [],
+    };
+  } else {
+    body = { options };
+  }
+
+  return {
+    id: row.id as string,
+    stem: row.stem as string,
+    questionType,
+    body,
+    options,
+    teachFirst: row.teach_first as boolean,
+    cardId: row.card_id as string | null,
+    isProbe: false,
+  };
+}
+
+/**
+ * Load questions for a specific lesson (topic) of a course.
+ * Returns questions as SessionQuestion objects, ready for the lesson session reducer.
+ */
+export async function loadLessonQuestions(
+  programmeId: string,
+  topicId: string,
+  db: Db = createServiceClient(),
+): Promise<SessionQuestion[]> {
+  const { data: questions } = await db
+    .from("questions")
+    .select(
+      "id, stem, options, correct_index, explanation, teachback, difficulty, teach_first, card_id, status, question_type, body, answer",
+    )
+    .eq("programme_id", programmeId)
+    .eq("topic_id", topicId)
+    .eq("status", "published")
+    .order("sort_order", { ascending: true });
+
+  if (!questions) return [];
+
+  return (questions as unknown as Array<Record<string, unknown>>).map((row) =>
+    mapDbQuestionToSessionQuestion(row),
+  );
+}

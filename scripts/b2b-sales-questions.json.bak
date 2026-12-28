@@ -1,0 +1,146 @@
+﻿{
+  "baseline": [
+    {
+      "id": "B2B-01",
+      "type": "single_selection",
+      "prompt": "What is an Ideal Customer Profile?",
+      "options": [
+        "A description of the best customer for your product",
+        "A list of all companies in your area",
+        "A profile of your best sales person"
+      ],
+      "correct": 0,
+      "feedbackCorrect": "Correct. An Ideal Customer Profile describes the companies that need your product most and are most likely to buy.",
+      "feedbackIncorrect": "Not correct. An Ideal Customer Profile describes the best customer for your product based on their needs and company type.",
+      "difficulty": 1
+    },
+    {
+      "id": "B2B-02",
+      "type": "single_selection",
+      "prompt": "Which method helps you check if a lead is good?",
+      "options": [
+        "BANT - Budget, Authority, Need, Time",
+        "SWOT - Strengths, Weaknesses, Opportunities, Threats",
+        "SMART - Specific, Measurable, Achievable, Relevant, Time-bound"
+      ],
+      "correct": 0,
+      "feedbackCorrect": "Correct. BANT helps you check if a lead has budget, authority, need, and time to buy.",
+      "feedbackIncorrect": "Not correct. BANT (Budget, Authority, Need, Time) is the standard way to check B2B leads.",
+      "difficulty": 1
+    },
+    {
+      "id": "B2B-03",
+      "type": "single_selection",
+      "prompt": "What is the main goal of a discovery call?",
+      "options": [
+        "To show your product features",
+        "To understand the customer's problems, goals, and how they decide",
+        "To send a price quote"
+      ],
+      "correct": 1,
+      "feedbackCorrect": "Correct. Discovery means learning about the customer before you offer a solution.",
+      "feedbackIncorrect": "Not correct. The goal is to understand problems, goals, and how they decide - not to show features or send a quote yet.",
+      "difficulty": 1
+    },
+    {
+      "id": "B2B-04",
+      "type": "single_selection",
+      "prompt": "What should you do when a customer says 'we have no budget'?",
+      "options": [
+        "End the call",
+        "Ask questions to learn if the problem is big enough to find budget",
+        "Give a big discount"
+      ],
+      "correct": 1,
+      "feedbackCorrect": "Correct. 'No budget' often means 'not important right now.' Ask questions to learn if the problem is big enough to make budget.",
+      "feedbackIncorrect": "Not correct. Do not end the call or give a discount. Ask questions to learn if the problem is big enough to make budget.",
+      "difficulty": 1
+    },
+    {
+      "id": "B2B-05",
+      "type": "single_selection",
+      "prompt": "What makes a good value statement for B2B sales?",
+      "options": [
+        "A long list of product features",
+        "A clear sentence about the business result you give to a specific buyer",
+        "Your company history and awards"
+      ],
+      "correct": 1,
+      "feedbackCorrect": "Correct. A good value statement connects your product to a business result the buyer cares about.",
+      "feedbackIncorrect": "Not correct. Features and history do not sell. Business results sell. Focus on the result for that buyer.",
+      "difficulty": 1
+    }
+  ],
+  "practice": [
+    {
+      "id": "B2B-P01",
+      "type": "single_selection",
+      "prompt": "You are getting ready for a discovery call with a VP of Operations at a factory. Which question is best?",
+      "options": [
+        "Do you like our product?",
+        "What is the biggest problem in your production line today, and what does it cost you?",
+        "What is your budget for new software?"
+      ],
+      "correct": 1,
+      "feedbackCorrect": "Correct. Good discovery questions are open and specific. They find the problem and the cost. 'Do you like our product?' is too early. Budget comes later.",
+      "feedbackIncorrect": "Not correct. The best discovery questions are open, specific to the job and industry, and find the real problem and its cost.",
+      "difficulty": 1
+    },
+    {
+      "id": "B2B-P02",
+      "type": "single_selection",
+      "prompt": "You are presenting to a CFO who cares about return on investment. How do you change your value statement?",
+      "options": [
+        "Show all your product technical details",
+        "Show a 3-year cost comparison with payback time",
+        "Talk about your company 20-year history"
+      ],
+      "correct": 1,
+      "feedbackCorrect": "Correct. CFOs buy based on money logic. A cost comparison with payback time speaks their language.",
+      "feedbackIncorrect": "Not correct. Match your value statement to the buyer. CFOs want money proof, not technical details or history.",
+      "difficulty": 1
+    },
+    {
+      "id": "B2B-P03",
+      "type": "single_selection",
+      "prompt": "A customer says 'your competitor is 20 percent cheaper.' What is the best answer?",
+      "options": [
+        "We can match that price",
+        "Help me understand - are you comparing the same things? Our customers usually get 3 times return on investment.",
+        "Their product is not as good as ours"
+      ],
+      "correct": 1,
+      "feedbackCorrect": "Correct. Move the talk to value and results. Price without details means nothing. Focus on return on investment.",
+      "feedbackIncorrect": "Not correct. Do not race to the bottom on price. Do not speak bad about competitors. Ask about details and focus on value.",
+      "difficulty": 1
+    },
+    {
+      "id": "B2B-P04",
+      "type": "single_selection",
+      "prompt": "After a good demo, the customer asks for a proposal. What should you do first?",
+      "options": [
+        "Send the proposal fast",
+        "Confirm how they will decide, when they will decide, and who decides before you write anything",
+        "Ask them to sign the contract"
+      ],
+      "correct": 1,
+      "feedbackCorrect": "Correct. Never write a proposal until you know how they decide. Confirm the decision process, timeline, and people first.",
+      "feedbackIncorrect": "Not correct. Sending a proposal without knowing the process wastes time and lowers your chance to win. Agree on process first.",
+      "difficulty": 1
+    },
+    {
+      "id": "B2B-P05",
+      "type": "single_selection",
+      "prompt": "Which sign shows an existing customer may buy more?",
+      "options": [
+        "They have not logged in for 30 days",
+        "A new person joins their team and asks about other ways to use your product",
+        "They complain about a problem"
+      ],
+      "correct": 1,
+      "feedbackCorrect": "Correct. A new person asking about other uses is a clear sign they want to buy more.",
+      "feedbackIncorrect": "Not correct. Not logging in and complaints are warning signs. A new person asking about other uses means opportunity.",
+      "difficulty": 1
+    }
+  ]
+}

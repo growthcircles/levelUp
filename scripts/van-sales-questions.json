@@ -1,0 +1,107 @@
+{
+  "baseline": [
+    {
+      "id": "VS-01",
+      "type": "single_selection",
+      "prompt": "How do you plan your route for van sales?",
+      "options": ["By customer location", "By product category", "Random order"],
+      "correct": 0,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    },
+    {
+      "id": "VS-02",
+      "type": "single_selection",
+      "prompt": "What should you check before loading the van?",
+      "options": ["Product availability", "Customer orders", "Vehicle condition"],
+      "correct": 2,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    },
+    {
+      "id": "VS-03",
+      "type": "single_selection",
+      "prompt": "How should products be arranged in the van?",
+      "options": ["By size", "By expiry date", "By shopper demand"],
+      "correct": 2,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    },
+    {
+      "id": "VS-04",
+      "type": "single_selection",
+      "prompt": "When is the best time to sell on the spot?",
+      "options": ["End of the day", "Start of the shift", "Peak shopper hours"],
+      "correct": 2,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    },
+    {
+      "id": "VS-05",
+      "type": "single_selection",
+      "prompt": "What if a customer rejects your product?",
+      "options": ["Note it for next visit", "Leave immediately", "Offer discount"],
+      "correct": 0,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    }
+  ],
+
+  "practice": [
+    {
+      "id": "VS-P01",
+      "type": "single_selection",
+      "prompt": "Why is route planning important for van sales?",
+      "options": ["Saves time and fuel", "Makes loading easier", "Both of the above"],
+      "correct": 0,
+      "feedbackCorrect": "Correct! Good route planning saves time and fuel and makes loading easier.",
+      "feedbackIncorrect": "Not quite. Good route planning saves time and fuel and makes loading easier.",
+      "difficulty": 1
+    },
+    {
+      "id": "VS-P02",
+      "type": "single_selection",
+      "prompt": "What should you check before loading the van?",
+      "options": ["Product availability", "Customer orders", "Vehicle condition"],
+      "correct": 2,
+      "feedbackCorrect": "Correct! Check product availability, customer orders, and vehicle condition before loading.",
+      "feedbackIncorrect": "Not quite. Check product availability, customer orders, and vehicle condition before loading.",
+      "difficulty": 1
+    },
+    {
+      "id": "VS-P03",
+      "type": "single_selection",
+      "prompt": "How should products be arranged in the van for best results?",
+      "options": ["By size", "By expiry date", "By shopper demand"],
+      "correct": 2,
+      "feedbackCorrect": "Correct! Arrange products by shopper demand for maximum impact.",
+      "feedbackIncorrect": "Not quite. Arrange products by shopper demand for maximum impact.",
+      "difficulty": 1
+    },
+    {
+      "id": "VS-P04",
+      "type": "single_selection",
+      "prompt": "When is the best time to sell on the spot?",
+      "options": ["End of the day", "Start of the shift", "Peak shopper hours"],
+      "correct": 2,
+      "feedbackCorrect": "Correct! Peak shopper hours give the best chance of sales.",
+      "feedbackIncorrect": "Not quite! Peak shopper hours give the best chance of sales.",
+      "difficulty": 1
+    },
+    {
+      "id": "VS-P05",
+      "type": "single_selection",
+      "prompt": "What if a customer rejects your product?",
+      "options": ["Note it for next visit", "Leave immediately", "Offer discount"],
+      "correct": 0,
+      "feedbackCorrect": "Correct! Note it for your next visit and follow up.",
+      "feedbackIncorrect": "Not quite! Note it for your next visit and follow up.",
+      "difficulty": 1
+    }
+  ]
+}

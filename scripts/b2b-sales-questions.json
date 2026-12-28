@@ -1,0 +1,461 @@
+{
+    "baseline":  [
+                     {
+                         "id":  "B2B-01",
+                         "type":  "single_selection",
+                         "prompt":  "What is an Ideal Customer Profile?",
+                         "options":  [
+                                         "A description of the best customer for your product",
+                                         "A list of all companies in your area",
+                                         "A profile of your best sales person"
+                                     ],
+                         "correct":  0,
+                         "feedbackCorrect":  "Correct. An Ideal Customer Profile describes the companies that need your product most and are most likely to buy.",
+                         "feedbackIncorrect":  "Not correct. An Ideal Customer Profile describes the best customer for your product based on their needs and company type.",
+                         "difficulty":  1
+                     },
+                     {
+                         "id":  "B2B-02",
+                         "type":  "single_selection",
+                         "prompt":  "Which method helps you check if a lead is good?",
+                         "options":  [
+                                         "BANT - Budget, Authority, Need, Time",
+                                         "SWOT - Strengths, Weaknesses, Opportunities, Threats",
+                                         "SMART - Specific, Measurable, Achievable, Relevant, Time-bound"
+                                     ],
+                         "correct":  0,
+                         "feedbackCorrect":  "Correct. BANT helps you check if a lead has budget, authority, need, and time to buy.",
+                         "feedbackIncorrect":  "Not correct. BANT (Budget, Authority, Need, Time) is the standard way to check B2B leads.",
+                         "difficulty":  1
+                     },
+                     {
+                         "id":  "B2B-03",
+                         "type":  "single_selection",
+                         "prompt":  "What is the main goal of a discovery call?",
+                         "options":  [
+                                         "To show your product features",
+                                         "To understand the customer\u0027s problems, goals, and how they decide",
+                                         "To send a price quote"
+                                     ],
+                         "correct":  1,
+                         "feedbackCorrect":  "Correct. Discovery means learning about the customer before you offer a solution.",
+                         "feedbackIncorrect":  "Not correct. The goal is to understand problems, goals, and how they decide - not to show features or send a quote yet.",
+                         "difficulty":  1
+                     },
+                     {
+                         "id":  "B2B-04",
+                         "type":  "single_selection",
+                         "prompt":  "What should you do when a customer says \u0027we have no budget\u0027?",
+                         "options":  [
+                                         "End the call",
+                                         "Ask questions to learn if the problem is big enough to find budget",
+                                         "Give a big discount"
+                                     ],
+                         "correct":  1,
+                         "feedbackCorrect":  "Correct. \u0027No budget\u0027 often means \u0027not important right now.\u0027 Ask questions to learn if the problem is big enough to make budget.",
+                         "feedbackIncorrect":  "Not correct. Do not end the call or give a discount. Ask questions to learn if the problem is big enough to make budget.",
+                         "difficulty":  1
+                     },
+                     {
+                         "id":  "B2B-05",
+                         "type":  "single_selection",
+                         "prompt":  "What makes a good value statement for B2B sales?",
+                         "options":  [
+                                         "A long list of product features",
+                                         "A clear sentence about the business result you give to a specific buyer",
+                                         "Your company history and awards"
+                                     ],
+                         "correct":  1,
+                         "feedbackCorrect":  "Correct. A good value statement connects your product to a business result the buyer cares about.",
+                         "feedbackIncorrect":  "Not correct. Features and history do not sell. Business results sell. Focus on the result for that buyer.",
+                         "difficulty":  1
+                     }
+                 ],
+    "practice":  [
+                     {
+                         "feedbackCorrect":  "Correct. Good discovery questions are open and specific. They find the problem and the cost. Do you like our product? is too early. Budget comes later.",
+                         "correct":  1,
+                         "id":  "B2B-P01",
+                         "type":  "single_selection",
+                         "prompt":  "You are getting ready for a discovery call with a VP of Operations at a factory. Which question is best?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Do you like our product?",
+                                         "What is the biggest problem in your production line today, and what does it cost you?",
+                                         "What is your budget for new software?"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. The best discovery questions are open, specific to the job and industry, and find the real problem and its cost."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. CFOs buy based on money logic. A cost comparison with payback time speaks their language.",
+                         "correct":  1,
+                         "id":  "B2B-P02",
+                         "type":  "single_selection",
+                         "prompt":  "You are presenting to a CFO who cares about return on investment. How do you change your value statement?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Show all your product technical details",
+                                         "Show a 3-year cost comparison with payback time",
+                                         "Talk about your company 20-year history"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Match your value statement to the buyer. CFOs want money proof, not technical details or history."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Move the talk to value and results. Price without details means nothing. Focus on return on investment.",
+                         "correct":  1,
+                         "id":  "B2B-P03",
+                         "type":  "single_selection",
+                         "prompt":  "A customer says your competitor is 20 percent cheaper. What is the best answer?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "We can match that price",
+                                         "Help me understand - are you comparing the same things? Our customers usually get 3 times return on investment.",
+                                         "Their product is not as good as ours"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Do not race to the bottom on price. Do not speak bad about competitors. Ask about details and focus on value."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Never write a proposal until you know how they decide. Confirm the decision process, timeline, and people first.",
+                         "correct":  1,
+                         "id":  "B2B-P04",
+                         "type":  "single_selection",
+                         "prompt":  "After a good demo, the customer asks for a proposal. What should you do first?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Send the proposal fast",
+                                         "Confirm how they will decide, when they will decide, and who decides before you write anything",
+                                         "Ask them to sign the contract"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Sending a proposal without knowing the process wastes time and lowers your chance to win. Agree on process first."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. A new person asking about other uses is a clear sign they want to buy more.",
+                         "correct":  1,
+                         "id":  "B2B-P05",
+                         "type":  "single_selection",
+                         "prompt":  "Which sign shows an existing customer may buy more?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "They have not logged in for 30 days",
+                                         "A new person joins their team and asks about other ways to use your product",
+                                         "They complain about a problem"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Not logging in and complaints are warning signs. A new person asking about other uses means opportunity."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Industry, size, revenue, and tech stack define who is a good fit. Personal preferences do not.",
+                         "correct":  [
+                                         0,
+                                         1,
+                                         2
+                                     ],
+                         "id":  "B2B-P06",
+                         "type":  "multiple_selection",
+                         "prompt":  "Which of these are parts of a good Ideal Customer Profile?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Industry and company size",
+                                         "Annual revenue range",
+                                         "Technologies they currently use",
+                                         "CEO favorite color"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Industry, size, revenue, and tech stack define who is a good fit. Personal preferences do not."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. No authority means no deal. Find the decision maker and bring them in.",
+                         "correct":  1,
+                         "id":  "B2B-P07",
+                         "type":  "single_selection",
+                         "prompt":  "A lead has budget and need but no authority to decide. What should you do?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Close the deal anyway",
+                                         "Ask who the decision maker is and get them involved",
+                                         "Ignore the lead"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Without authority, the lead cannot say yes. Ask for the decision maker."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Lead with a relevant result for their role, then ask for permission to continue.",
+                         "correct":  1,
+                         "id":  "B2B-P08",
+                         "type":  "single_selection",
+                         "prompt":  "What is the best way to open a cold call?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Hi, I want to tell you about our product features",
+                                         "Hi, we help companies like yours reduce production downtime by 30 percent. Do you have a minute?",
+                                         "Hi, are you the person who buys software?"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Features-first and are you the buyer both fail. Lead with a result that matters to them."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Explore the gap. If nothing would change, they are not a prospect. If something would, you have an opening.",
+                         "correct":  1,
+                         "id":  "B2B-P09",
+                         "type":  "single_selection",
+                         "prompt":  "During discovery, the customer says we are happy with our current vendor. What do you do?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Thank them and hang up",
+                                         "Ask what would have to change for them to consider an alternative",
+                                         "Say our product is better"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Do not give up or attack the vendor. Ask what would need to change to open the door."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Set the stage, explore, confirm understanding, then move forward.",
+                         "tiles":  [
+                                       "Confirm the agenda and time",
+                                       "Ask open questions about problems and goals",
+                                       "Summarize what you heard",
+                                       "Agree on next steps"
+                                   ],
+                         "id":  "B2B-P10",
+                         "type":  "reorder",
+                         "prompt":  "Put the steps of a discovery call in order.",
+                         "difficulty":  2,
+                         "feedbackIncorrect":  "Not correct. Set the stage, explore, confirm understanding, then move forward.",
+                         "correct":  [
+                                         0,
+                                         1,
+                                         2,
+                                         3
+                                     ]
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Technical buyers care about implementation effort, compatibility, and ongoing maintenance.",
+                         "correct":  0,
+                         "id":  "B2B-P11",
+                         "type":  "single_selection",
+                         "prompt":  "You are presenting to a technical buyer who cares about integration. How do you tailor your value statement?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Focus on how easy it is to implement and maintain",
+                                         "Show a 3-year cost comparison with payback time",
+                                         "Talk about your company market share"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Match the buyer: technical buyers want integration ease, not ROI math or market share."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Discounting before value is shown trains buyers to ask for discounts. Show value first.",
+                         "correct":  1,
+                         "id":  "B2B-P12",
+                         "type":  "single_selection",
+                         "prompt":  "A prospect asks for a discount before seeing a demo. What do you do?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Give 10 percent to keep them interested",
+                                         "Say we do not discount but can show value first",
+                                         "Ask what discount they need"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Giving discounts early lowers perceived value. Show the result, then discuss investment."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Silence, delays, and late new stakeholders are warning signs. Asking for the contract is a buying signal.",
+                         "correct":  [
+                                         0,
+                                         1,
+                                         2
+                                     ],
+                         "id":  "B2B-P13",
+                         "type":  "multiple_selection",
+                         "prompt":  "Which signals suggest a deal is at risk?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Champion goes quiet",
+                                         "Decision date slips twice",
+                                         "New stakeholder appears late",
+                                         "Customer asks for contract copy"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Silence, delays, and late new stakeholders are risks. Asking for the contract is positive."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Send info is often a brush-off. Get a commitment to review together or they will not read it.",
+                         "correct":  1,
+                         "id":  "B2B-P14",
+                         "type":  "single_selection",
+                         "prompt":  "The customer says send me information and I will review. What is the best response?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Send the PDF and wait",
+                                         "I will send a one-page summary, but let us schedule 10 minutes to walk through it so nothing is missed",
+                                         "Ask when they will decide"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Sending and hoping rarely works. Get a review meeting on the calendar."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. A champion is an internal advocate who gives you access, insight, and influence.",
+                         "correct":  1,
+                         "id":  "B2B-P15",
+                         "type":  "single_selection",
+                         "prompt":  "What is a champion in a B2B deal?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "The person who signs the contract",
+                                         "Someone inside the customer who wants you to win and helps you navigate",
+                                         "Your best sales rep"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. The signer decides. The champion advocates. They are often different people."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. One call with a reason (new info, deadline, stakeholder question) then a written summary with a next step.",
+                         "correct":  1,
+                         "id":  "B2B-P16",
+                         "type":  "single_selection",
+                         "prompt":  "You have sent a proposal. The customer goes silent for a week. What do you do?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Email every day asking for an update",
+                                         "Call once with a valid business reason, then follow up in writing with a clear next step",
+                                         "Assume the deal is dead"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Daily emails annoy. Silence without action kills deals. One purposeful outreach, then a clear next step."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Listen, acknowledge, clarify, answer with value, confirm.",
+                         "tiles":  [
+                                       "Listen fully without interrupting",
+                                       "Acknowledge the concern",
+                                       "Ask clarifying questions",
+                                       "Respond with relevant value",
+                                       "Confirm the answer helps"
+                                   ],
+                         "id":  "B2B-P17",
+                         "type":  "reorder",
+                         "prompt":  "Put the steps to handle an objection in order.",
+                         "difficulty":  2,
+                         "feedbackIncorrect":  "Not correct. Listen, acknowledge, clarify, answer with value, confirm.",
+                         "correct":  [
+                                         0,
+                                         1,
+                                         2,
+                                         3,
+                                         4
+                                     ]
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Acknowledge, then explore the value gap. What is your budget and compared to what feel confrontational.",
+                         "correct":  2,
+                         "id":  "B2B-P18",
+                         "type":  "single_selection",
+                         "prompt":  "The customer says it is too expensive. What is the first thing to say?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "What is your budget?",
+                                         "Compared to what?",
+                                         "I understand. Help me learn what value you expected for this investment."
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Budget and compared to what can sound pushy. Acknowledge first, then explore the value gap."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Start small, deliver results, then expand to more users, use cases, or departments.",
+                         "correct":  1,
+                         "id":  "B2B-P19",
+                         "type":  "single_selection",
+                         "prompt":  "What does land and expand mean in B2B sales?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Close a big deal then ask for referrals",
+                                         "Win a small initial deal, prove value, then grow the account over time",
+                                         "Sell to many departments at once"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Land and expand means start small, prove value, then grow. Not all at once."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. The sale is not the finish line. Onboarding, metrics, and an early value review protect and grow the account.",
+                         "correct":  1,
+                         "id":  "B2B-P20",
+                         "type":  "single_selection",
+                         "prompt":  "After closing a deal, what should you do in the first 30 days?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Move to the next prospect immediately",
+                                         "Ensure onboarding starts, set success metrics, and schedule a value review",
+                                         "Send a thank you note and wait for renewal"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Moving on ignores the customer. Waiting for renewal is reactive. Drive early success."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Referrals, content, and targeted events build quality pipeline. Cold lists without research waste time.",
+                         "correct":  [
+                                         0,
+                                         1,
+                                         3
+                                     ],
+                         "id":  "B2B-P21",
+                         "type":  "multiple_selection",
+                         "prompt":  "Which are good ways to build a pipeline?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Ask current customers for introductions",
+                                         "Post thought-leadership content on LinkedIn",
+                                         "Cold call from a purchased list without research",
+                                         "Attend industry events where your buyers go"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Referrals, content, and targeted events work. Cold lists without research waste time."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Use your champion to unblock internally. Offer to help their legal team with questions.",
+                         "correct":  1,
+                         "id":  "B2B-P22",
+                         "type":  "single_selection",
+                         "prompt":  "A deal is stuck because legal has not approved the contract for two weeks. What do you do?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Email legal every day",
+                                         "Ask your champion to escalate internally and offer to jump on a call with their legal team",
+                                         "Tell the customer to sign without legal"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Emailing legal daily annoys. Skipping legal is risky. Your champion can unblock; help them help you."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. QBRs are strategic: measure delivered value, align on priorities, and uncover growth.",
+                         "correct":  1,
+                         "id":  "B2B-P23",
+                         "type":  "single_selection",
+                         "prompt":  "What is the purpose of a Quarterly Business Review (QBR) with a customer?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Ask for a renewal",
+                                         "Review results, align on goals, and find expansion opportunities",
+                                         "Show new product features"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Renewal asks and feature dumps are for other meetings. QBRs are strategic reviews."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Champion loss is a top risk. Act fast: identify other contacts, re-establish value, find a new advocate.",
+                         "correct":  1,
+                         "id":  "B2B-P24",
+                         "type":  "single_selection",
+                         "prompt":  "Your champion leaves the customer company. What is your first move?",
+                         "difficulty":  1,
+                         "options":  [
+                                         "Wait for the replacement to contact you",
+                                         "Immediately map other stakeholders and rebuild relationships with a new advocate",
+                                         "Assume the deal is safe"
+                                     ],
+                         "feedbackIncorrect":  "Not correct. Waiting loses the account. Assuming safety ignores risk. Rebuild immediately."
+                     },
+                     {
+                         "feedbackCorrect":  "Correct. Deliver, prove it, find the next need, propose the solution.",
+                         "tiles":  [
+                                       "Deliver on the initial promise",
+                                       "Measure and share results",
+                                       "Identify adjacent problems or teams",
+                                       "Propose the next expansion"
+                                   ],
+                         "id":  "B2B-P25",
+                         "type":  "reorder",
+                         "prompt":  "Put the account growth steps in order.",
+                         "difficulty":  2,
+                         "feedbackIncorrect":  "Not correct. Deliver, prove it, find the next need, propose the solution.",
+                         "correct":  [
+                                         0,
+                                         1,
+                                         2,
+                                         3
+                                     ]
+                     }
+                 ]
+}

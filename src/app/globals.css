@@ -1,0 +1,3093 @@
+/* LevelUp design system.
+   Built from the official Gameplan colours: red #e52420, orange #f07e19,
+   teal #13989b, grey #4c5151. Each shade was tuned to clear the contrast its
+   role needs, so these are not the raw brand values nor invented ones.
+   No webfont is loaded: the learner bundle budget is 300 KB compressed. */
+
+:root {
+  --teal: #13989b;          /* graphics, bars, large figures */
+  --teal-fill: #0e8386;     /* button fill: white clears 4.56 on it */
+  --teal-deep: #0e7b7e;     /* text and links: 5.06 on white */
+  --teal-tint: #ecf7f7;
+  --teal-step-2: #b9e2e3;
+  --teal-step-3: #7fcdce;
+
+  --orange: #f5820f;        /* fill only, always with navy-deep text */
+  --orange-deep: #ad580e;   /* the orange that may carry small text */
+  --orange-tint: #fef4e9;
+
+  --red: #e52420;           /* fill only, white clears 4.56 */
+  --red-deep: #d52420;
+  --red-tint: #fdf0ef;
+
+  --grey-brand: #4c5151;
+
+  --navy: #204058;
+  --navy-deep: #172f44;
+  --ink: #2e3a42;
+  --ink-soft: #566470;
+  --ink-solid: #000000;   /* label on a saturated warm fill: 4.60 minimum */
+
+  --surface: #ffffff;
+  --canvas: #f4f7f9;
+  --line: #dce3e6;
+  --line-strong: #7e8b90;
+
+  --radius-sm: 8px;
+  --radius: 16px;
+  --radius-lg: 24px;
+
+  --shadow-sm: 0 1px 2px rgba(18, 41, 60, 0.06), 0 2px 6px rgba(18, 41, 60, 0.04);
+  --shadow: 0 3px 14px rgba(18, 41, 60, 0.09);
+  --shadow-lift: 0 8px 28px rgba(18, 41, 60, 0.14);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 34px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  /* keeps an anchored or focused element clear of the sticky header */
+  scroll-padding-top: 96px;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- type */
+
+h1 {
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+  margin: 0 0 10px;
+  font-weight: 750;
+}
+
+h2 {
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  color: var(--navy);
+  margin: 0 0 6px;
+  font-weight: 650;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+a {
+  color: var(--teal-deep);
+  text-underline-offset: 2px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+strong {
+  font-weight: 650;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------- layout */
+
+.shell {
+  max-width: 680px;
+  margin: 0 auto;
+  /* clears the fixed bottom bar, plus the home indicator on a phone */
+  padding: 20px 18px calc(104px + env(safe-area-inset-bottom, 0px));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* -------------------------------------------------------- learner header */
+
+/* Solid, never translucent. A sticky bar that lets content show through looks
+   like a rendering fault and makes the labels hard to read while scrolling. */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+/* Three columns: mark, greeting and date, status icons. */
+.appbar3 {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 12px 16px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.appbar3-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.appbar-logo {
+  display: block;
+}
+
+.appbar3-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* points and streak chips */
+.chip-points,
+.chip-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 750;
+  border-radius: 999px;
+  padding: 4px 10px 4px 8px;
+  white-space: nowrap;
+}
+
+.chip-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-unit {
+  font-size: 11px;
+  font-weight: 650;
+  opacity: 0.85;
+}
+
+.chip-points {
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.chip-streak {
+  background: var(--orange-tint);
+  color: var(--orange-deep);
+}
+
+/* connection status */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 4px 10px 4px 8px;
+  white-space: nowrap;
+}
+
+.status-text {
+  letter-spacing: 0.01em;
+}
+
+.status-pill.is-online {
+  color: var(--teal-deep);
+  background: var(--teal-tint);
+}
+
+.status-pill.is-offline {
+  color: var(--red-deep);
+  background: var(--red-tint);
+}
+
+/* greeting sits on its own row, with the date as a chip */
+.appbar-hello-row {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow: hidden;
+}
+
+/* Smaller than before and explicitly the body face, so the header reads as
+   supporting text rather than a second heading. */
+.appbar-hello {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+
+.date-chip {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--navy);
+  background: #e7ebef;
+  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+}
+
+.appbar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--teal-deep);
+  font-weight: 650;
+  font-size: var(--text-sm);
+}
+
+.appbar-back-icon {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 420px) {
+  .appbar-hello {
+    font-size: var(--text-base);
+  }
+
+  .chip-unit,
+  .status-text {
+    display: none;
+  }
+
+  .status-pill {
+    padding: 4px 8px;
+  }
+}
+
+/* --------------------------------------------------------------- card */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-flat {
+  box-shadow: none;
+}
+
+.card-accent {
+  border-left: 4px solid var(--teal);
+}
+
+.card-earned {
+  background: var(--orange-tint);
+  border-color: #f4dcc2;
+}
+
+.card-error {
+  background: var(--red-tint);
+  border-color: #f0c9c9;
+}
+
+.card-hero {
+  background: linear-gradient(155deg, var(--teal) 0%, var(--teal-fill) 45%, var(--navy) 100%);
+  border: 0;
+  color: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+.card-hero h1,
+.card-hero h2 {
+  color: #ffffff;
+}
+
+.card-hero .muted {
+  color: #e8f7f7;
+}
+
+.card-hero .eyebrow {
+  color: var(--teal-step-2);
+}
+
+.card-compact {
+  padding: 16px;
+}
+
+/* ------------------------------------------------------- start-here card */
+
+.card-start {
+  position: relative;
+  background: linear-gradient(115deg, #ffffff 0%, #ffffff 45%, var(--teal-tint) 100%);
+  border: 0;
+  border-left: 5px solid var(--teal);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  overflow: hidden;
+}
+
+.card-start .start-art {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+.card-start h2 {
+  font-size: var(--text-xl);
+  max-width: 78%;
+  margin-bottom: 6px;
+}
+
+.card-start p {
+  max-width: 82%;
+  margin-bottom: 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.eyebrow-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ------------------------------------------------------- mission card */
+
+.card-mission {
+  background: linear-gradient(160deg, #fffaf4 0%, #fdf0e0 100%);
+  border: 1px solid #f3dcbe;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 20px rgba(173, 88, 14, 0.1);
+}
+
+/* gradient call to action */
+.btn-gradient {
+  width: 100%;
+  /* White on the light end of this gradient measures 2.19 and is forbidden.
+     Black measures 9.59, 6.81 and 4.60 across the three stops, so it clears 4.5
+     everywhere without leaning on the large-text exemption. */
+  background: linear-gradient(95deg, #f59b1b 0%, #ef6b2a 55%, #e52420 100%);
+  color: var(--ink-solid);
+  font-size: var(--text-lg);
+  font-weight: 750;
+  border-radius: var(--radius);
+  padding: 15px 18px;
+  box-shadow: 0 6px 18px rgba(229, 36, 32, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-gradient:hover {
+  filter: brightness(1.04);
+}
+
+.btn-gradient.btn-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-gradient-sm {
+  width: auto;
+  font-size: var(--text-base);
+  padding: 11px 18px;
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------- text */
+
+.eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal-deep);
+  margin: 0 0 6px;
+}
+
+.muted {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.muted strong {
+  color: var(--ink);
+}
+
+.lede {
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.you-will-learn {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.video-warning {
+  font-size: var(--text-sm);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.fine-print {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  margin: 8px 0 0;
+}
+
+.location-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-base);
+  color: var(--ink-soft);
+  margin-bottom: 2px;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 16px 0;
+  border: 0;
+}
+
+/* --------------------------------------------------------------- list */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.list li:first-child {
+  padding-top: 0;
+}
+
+.list-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.list-icon-earned {
+  background: #fdeacf;
+  color: var(--orange-deep);
+}
+
+/* ------------------------------------------------------------ buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 650;
+  padding: 13px 18px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 80ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--teal-fill);
+  color: #ffffff;
+  width: 100%;
+  font-size: 17px;
+  box-shadow: 0 2px 8px rgba(14, 131, 134, 0.28);
+}
+
+.btn-primary:hover {
+  background: var(--teal-deep);
+  box-shadow: 0 4px 14px rgba(14, 123, 126, 0.34);
+}
+
+.btn-primary:disabled {
+  background: var(--line-strong);
+  color: #ffffff;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn-secondary:hover {
+  border-color: var(--teal-deep);
+  color: var(--teal-deep);
+}
+
+/* Orange is the earned fill. White on it measures 2.73 and is never used, so the
+   label is navy-deep at 5.74. */
+.btn-earned {
+  background: var(--orange);
+  color: var(--navy-deep);
+  width: 100%;
+  font-size: 17px;
+  box-shadow: 0 2px 8px rgba(245, 130, 15, 0.3);
+}
+
+.btn-earned:hover {
+  background: var(--orange-deep);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(173, 88, 14, 0.34);
+}
+
+.btn-earned:disabled {
+  background: var(--line-strong);
+  color: #ffffff;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-danger {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--teal-deep);
+  padding: 8px 4px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-row .btn {
+  flex: 1 1 0;
+  min-width: 120px;
+}
+
+.btn-compact {
+  width: auto;
+  font-size: var(--text-base);
+  padding: 10px 16px;
+}
+
+/* -------------------------------------------------------- chips/stats */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: 650;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.pill-tight {
+  padding: 3px 9px;
+}
+
+.pill-earned {
+  background: #fdeacf;
+  color: var(--orange-deep);
+}
+
+.stat-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  flex: 1 1 0;
+  min-width: 96px;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: var(--teal-tint);
+}
+
+.stat-earned {
+  background: var(--orange-tint);
+}
+
+.stat-value {
+  font-size: var(--text-xl);
+  font-weight: 750;
+  line-height: 1.1;
+  color: var(--navy);
+  display: block;
+}
+
+.stat-earned .stat-value {
+  color: var(--orange-deep);
+}
+
+.stat-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  margin-top: 3px;
+  display: block;
+}
+
+/* ------------------------------------------------------------ bursts */
+
+.burst-head {
+  margin-bottom: 16px;
+}
+
+.burst-progress {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0 8px;
+}
+
+.bar {
+  flex: 1 1 0;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--teal-step-2);
+  opacity: 0.45;
+  transition: opacity 160ms ease, background 160ms ease;
+}
+
+.bar-now {
+  background: var(--teal);
+  opacity: 0.8;
+}
+
+.bar-done {
+  background: var(--teal-deep);
+  opacity: 1;
+}
+
+.options {
+  margin-top: 14px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  font: inherit;
+  font-size: var(--text-base);
+  text-align: left;
+  padding: 15px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.option:hover:not(:disabled),
+.option:focus-visible {
+  border-color: var(--teal-deep);
+  background: var(--teal-tint);
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.option-selected {
+  border-color: var(--teal-deep);
+  background: var(--teal-tint);
+  border-width: 2px;
+}
+
+.option-index {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+  font-weight: 750;
+  font-size: var(--text-sm);
+}
+
+.option-selected .option-index {
+  background: var(--teal-deep);
+  color: #ffffff;
+}
+
+.confidence-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btn-confirm {
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 14px 10px;
+}
+
+.btn-confirm:hover,
+.btn-confirm:focus-visible {
+  border-color: var(--teal-deep);
+  background: var(--teal-tint);
+}
+
+.btn-confirm strong {
+  font-size: var(--text-base);
+}
+
+.btn-confirm .muted {
+  font-size: var(--text-xs);
+}
+
+/* feedback: a wrong answer is calm, not alarming */
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-lg);
+  margin-bottom: 10px;
+}
+
+.verdict-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.verdict-right {
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.verdict-wrong {
+  background: var(--canvas);
+  color: var(--ink-soft);
+}
+
+.answer-reveal {
+  background: var(--teal-tint);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+
+.tick,
+.cross {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  font-weight: 750;
+}
+
+.tick {
+  color: var(--teal-deep);
+}
+
+.cross {
+  color: var(--red-deep);
+}
+
+/* Answer feedback card: an incorrect answer gets a red outline, a correct
+   answer gets a green outline. */
+.feedback-card.is-wrong {
+  border-color: var(--red-deep);
+  box-shadow: 0 0 0 3px rgba(229, 36, 32, 0.12);
+}
+
+.feedback-card.is-correct {
+  border-color: #34c6a8;
+  box-shadow: 0 0 0 3px rgba(52, 198, 168, 0.16);
+}
+
+/* -------------------------------------------------------------- forms */
+
+label {
+  display: block;
+  font-weight: 650;
+  font-size: var(--text-sm);
+  margin: 14px 0 5px;
+  color: var(--navy);
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+input[type="password"],
+input[type="file"],
+textarea,
+select {
+  width: 100%;
+  font: inherit;
+  font-size: var(--text-base);
+  padding: 12px 13px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+  border-color: var(--teal-deep);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+/* ------------------------------------------------------ level track */
+
+.level-track {
+  margin-top: 12px;
+}
+
+.level-track-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: #e3e9ee;
+  overflow: visible;
+}
+
+.track-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34c6a8 0%, var(--teal) 55%, var(--teal-deep) 100%);
+  box-shadow: 0 0 10px rgba(19, 152, 155, 0.35);
+}
+
+.track-knob {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  border: 2px solid var(--teal);
+  display: grid;
+  place-items: center;
+  color: var(--teal-deep);
+  box-shadow: 0 1px 6px rgba(19, 152, 155, 0.4);
+}
+
+/* ----------------------------------------------------------- stages */
+
+.stages {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-margin-top: 96px;
+}
+
+.stages::-webkit-scrollbar {
+  display: none;
+}
+
+.stage {
+  flex: 1 0 84px;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.stage-dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  border: 2px solid var(--teal-step-2);
+  background: var(--surface);
+  color: var(--teal-deep);
+  font-weight: 750;
+  font-size: var(--text-sm);
+  position: relative;
+}
+
+.stage-dot.is-started {
+  border-color: var(--teal);
+  background: var(--teal-tint);
+}
+
+.stage-dot.is-done {
+  border-color: var(--teal-deep);
+  background: var(--teal-deep);
+  color: #ffffff;
+}
+
+.stage-name {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  display: block;
+}
+
+.stage.is-current .stage-name {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.stage.is-current .stage-dot {
+  border-color: var(--teal-deep);
+  border-width: 2.5px;
+  background: var(--teal-tint);
+  box-shadow: 0 0 0 4px rgba(19, 152, 155, 0.16);
+  color: var(--teal-deep);
+}
+
+/* ---------------------------------------------------------- lessons */
+
+.lesson-list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  border: 1.5px solid var(--teal-step-2);
+  background: var(--surface);
+}
+
+/* Topics other than the first are greyed out until they are unlocked. */
+.lesson-row.is-locked {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.lesson-row.is-current {
+  border-color: var(--teal-deep);
+  background: var(--teal-tint);
+  box-shadow: 0 0 0 3px rgba(19, 152, 155, 0.14);
+}
+
+.lesson-index {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--teal-step-2);
+  background: var(--surface);
+  color: var(--teal-deep);
+  font-weight: 750;
+  font-size: var(--text-sm);
+}
+
+.lesson-row.is-current .lesson-index {
+  border-color: var(--teal-deep);
+  background: var(--teal-tint);
+  box-shadow: 0 0 0 4px rgba(19, 152, 155, 0.16);
+}
+
+.lesson-row.is-done .lesson-index {
+  border-color: var(--teal-deep);
+  background: var(--teal-deep);
+  color: #ffffff;
+}
+
+.lesson-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lesson-name {
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.25;
+}
+
+.lesson-meta {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.lesson-status {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal-deep);
+  text-align: right;
+}
+
+.lesson-status.is-pending {
+  color: var(--ink-soft);
+}
+
+/* -------------------------------------------------- mission meta rows */
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0 0 14px;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.meta-urgent {
+  color: var(--orange-deep);
+}
+
+.calibration {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.calibration-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+/* ------------------------------------------------------ badge progress */
+
+.badge-track {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--teal-step-2);
+  margin: 7px 0 4px;
+  overflow: hidden;
+  max-width: 190px;
+}
+
+.badge-track-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--teal);
+}
+
+.badge-remaining {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--teal-deep);
+}
+
+/* -------------------------------------------------------------- tiles */
+
+.tile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow-sm);
+}
+
+.tile-card:hover,
+.tile-card:focus-visible {
+  border-color: var(--teal);
+  box-shadow: 0 4px 14px rgba(18, 41, 60, 0.1);
+}
+
+.tile-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.tile-half {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 0;
+}
+
+.tile-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.tile-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.tile-label {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tile-value {
+  font-size: var(--text-lg);
+  font-weight: 750;
+  color: var(--navy);
+  line-height: 1.25;
+}
+
+.tile-sub {
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.tile-arrow {
+  color: var(--teal-deep);
+  flex: 0 0 auto;
+}
+
+.tile-meter {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--teal-step-2);
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.tile-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--teal);
+}
+
+/* ---------------------------------------------------------- badge grid */
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.badge-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 8px;
+  text-align: center;
+  background: var(--surface);
+}
+
+.badge-card.is-earned {
+  border-color: #f7ddc2;
+  background: var(--orange-tint);
+}
+
+.badge-card.is-locked {
+  background: var(--surface);
+  border-style: dashed;
+}
+
+.badge-card.is-locked .badge-name {
+  color: var(--ink-soft);
+}
+
+.badge-tile {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 8px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.badge-card.is-earned .badge-tile {
+  background: #fdeacf;
+  color: var(--orange-deep);
+}
+
+.badge-name {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--navy);
+  line-height: 1.25;
+  display: block;
+}
+
+.badge-state {
+  font-size: 10px;
+  color: var(--ink-soft);
+  display: block;
+  margin-top: 2px;
+}
+
+/* ----------------------------------------------------------- bottom nav */
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.bottom-nav-item {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 4px 10px;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.bottom-nav-item svg {
+  transition: transform 120ms ease;
+}
+
+.bottom-nav-item.is-active svg {
+  transform: translateY(-1px);
+}
+
+.bottom-nav-item.is-active {
+  color: var(--teal-deep);
+}
+
+.bottom-nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 30px;
+  border-radius: 14px;
+  background: var(--teal-tint);
+  z-index: -1;
+}
+
+/* -------------------------------------------------------------- admin */
+
+.admin-shell {
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
+.admin-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 11px 22px;
+  background: var(--navy-deep);
+  color: #ffffff;
+}
+
+.admin-brand {
+  font-weight: 800;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: var(--text-lg);
+  letter-spacing: -0.02em;
+}
+
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+
+.admin-nav a {
+  color: #c2d3de;
+  text-decoration: none;
+  font-size: var(--text-sm);
+  padding: 6px 11px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-nav a:hover,
+.admin-nav a:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.admin-who {
+  font-size: var(--text-xs);
+  color: #8fa6b5;
+}
+
+/* ------------------------------------------------------------ sign out */
+
+.signout-link {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.signout-link:hover,
+.signout-link:focus-visible {
+  color: var(--teal-deep);
+}
+
+/* -------------------------------------------------------- responsive */
+
+@media (max-width: 400px) {
+  .shell {
+    padding: 16px 14px 104px;
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+  }
+
+  .confidence-row {
+    flex-direction: column;
+  }
+
+  .stat {
+    min-width: 0;
+  }
+
+  .badge-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Mobile first. On a wide screen the app is a phone-width column on a tinted
+   page, rather than a narrow ribbon floating in empty space. */
+@media (min-width: 900px) {
+  body {
+    background: #eef2f4;
+  }
+
+  .appbar {
+    background: #eef2f4;
+    border-bottom: 0;
+  }
+
+  .appbar3,
+  .appbar-hello-row {
+    max-width: 460px;
+  }
+
+  .shell {
+    max-width: 460px;
+    margin: 0 auto 40px;
+    background: var(--canvas);
+    border-radius: 22px;
+    box-shadow: 0 10px 40px rgba(18, 41, 60, 0.14);
+    padding: 20px 20px 104px;
+  }
+
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 460px;
+    border-radius: 0 0 18px 18px;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ================================================================
+   Mockup sheet treatment
+   The page is a tinted gradient and the app sits on it as one rounded
+   sheet: header, content and cards together. The bottom bar floats
+   beneath, white and separate.
+   ================================================================ */
+
+body {
+  background: linear-gradient(180deg, #e9f1f3 0%, #dfeaed 55%, #dbe7ea 100%);
+  background-attachment: fixed;
+}
+
+.appbar {
+  max-width: min(460px, calc(100% - 20px));
+  margin: 12px auto 0;
+  background: var(--canvas);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  padding-bottom: 4px;
+}
+
+.shell {
+  max-width: min(460px, calc(100% - 20px));
+  margin: 0 auto;
+  background: var(--canvas);
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 12px 34px rgba(18, 41, 60, 0.12);
+  padding: 6px 16px calc(104px + env(safe-area-inset-bottom, 0px));
+}
+
+/* the header rows sit inside the sheet, so they keep its inset */
+.appbar3,
+.appbar-hello-row {
+  max-width: 100%;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* -------------------------------------------------- segmented progress */
+
+.seg-track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 10px;
+}
+
+.seg {
+  position: relative;
+  flex: 1 1 0;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--teal-step-2);
+  opacity: 0.55;
+}
+
+.seg.is-past {
+  background: linear-gradient(90deg, #34c6a8 0%, var(--teal) 60%, var(--teal-deep) 100%);
+  opacity: 1;
+}
+
+/* the question in play: filled, with the knob at its trailing edge */
+.seg.is-now {
+  background: linear-gradient(90deg, #34c6a8 0%, var(--teal) 60%, var(--teal-deep) 100%);
+  opacity: 1;
+}
+
+.seg.is-now::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--teal);
+  box-shadow: 0 1px 6px rgba(19, 152, 155, 0.45);
+}
+
+/* ---------------------------------------------------- option cards */
+
+/* Answer options are solid buttons with a deep shadow, so they stand out on a
+   phone screen. White on the teal fill clears 4.5 contrast. */
+.opt-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: var(--text-base);
+  color: #ffffff;
+  background: linear-gradient(160deg, var(--teal-fill) 0%, var(--teal-deep) 100%);
+  border: 2px solid var(--teal-deep);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(14, 123, 126, 0.3);
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease,
+    transform 80ms ease;
+}
+
+.opt-card:hover:not(:disabled),
+.opt-card:focus-visible {
+  border-color: var(--navy);
+  box-shadow: 0 8px 20px rgba(23, 47, 68, 0.34);
+  transform: translateY(-1px);
+}
+
+.opt-card:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.opt-card:disabled {
+  cursor: default;
+}
+
+.opt-card.is-chosen {
+  border-color: #ffffff;
+  background: linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+  box-shadow: 0 0 0 3px rgba(19, 152, 155, 0.28), 0 8px 20px rgba(23, 47, 68, 0.34);
+}
+
+.opt-letter {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--teal-deep);
+  font-weight: 750;
+  font-size: var(--text-sm);
+}
+
+.opt-card.is-chosen .opt-letter {
+  background: #ffffff;
+  color: var(--navy-deep);
+}
+
+.opt-text {
+  flex: 1;
+}
+
+.opt-check {
+  flex: 0 0 auto;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+/* ------------------------------------------------- confidence cards */
+
+.conf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.conf-card {
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius);
+  border: 1.5px solid transparent;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 80ms ease;
+}
+
+.conf-card:active {
+  transform: translateY(1px);
+}
+
+.conf-card strong {
+  font-size: var(--text-base);
+  font-weight: 750;
+  color: var(--navy);
+}
+
+.conf-card .conf-hint {
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.3;
+}
+
+.conf-icon {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  margin-bottom: 2px;
+}
+
+/* not sure: the warm card, because uncertainty is not an error */
+.conf-not_sure {
+  background: linear-gradient(165deg, #fdf3e6 0%, #fbe7cd 100%);
+  border-color: #f3d5ae;
+}
+
+.conf-not_sure .conf-icon {
+  color: var(--orange-deep);
+}
+
+/* fairly sure: the quiet teal card */
+.conf-fairly_sure {
+  background: var(--teal-tint);
+  border-color: var(--teal-step-2);
+}
+
+.conf-fairly_sure .conf-icon {
+  color: var(--teal);
+}
+
+/* certain: the mint card, the one that carries weight */
+.conf-certain {
+  background: linear-gradient(165deg, #e7f7f2 0%, #d9f2ea 100%);
+  border-color: var(--teal);
+}
+
+.conf-certain .conf-icon {
+  color: var(--teal-deep);
+}
+
+.conf-card.is-chosen {
+  border-width: 2.5px;
+  border-color: var(--teal-deep);
+  box-shadow: 0 0 0 4px rgba(19, 152, 155, 0.16);
+}
+
+/* -------------------------------------------------- mission brief card */
+
+.brief-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  border-left: 5px solid transparent;
+  border-image: linear-gradient(180deg, #f59b1b 0%, #ef6b2a 55%, #e52420 100%) 1;
+  border-image-slice: 1;
+}
+
+.brief-block {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.brief-block:last-of-type {
+  margin-bottom: 8px;
+}
+
+.brief-block h3 {
+  font-size: var(--text-lg);
+  font-weight: 750;
+  color: var(--navy);
+  margin: 0 0 4px;
+}
+
+.brief-block p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.brief-block .brief-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  margin-top: 1px;
+}
+
+.brief-icon-do {
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.brief-icon-why {
+  background: #fdf3e6;
+  color: var(--orange-deep);
+}
+
+.brief-icon-done {
+  background: #e4f6ef;
+  color: #14855f;
+}
+
+/* ------------------------------------------------------ evidence card */
+
+.evidence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.evidence-head h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.evidence-head .evidence-art {
+  color: var(--orange-deep);
+}
+
+.evidence-card textarea {
+  background: #eef2f5;
+  border-color: transparent;
+  border-radius: var(--radius);
+  min-height: 120px;
+}
+
+.evidence-card textarea:focus {
+  background: var(--surface);
+}
+
+.char-count {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 6px 0 12px;
+}
+
+/* --------------------------------------------------------- profile rows */
+
+.profile-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-row:first-child {
+  padding-top: 0;
+}
+
+.profile-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.profile-tile {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  color: #ffffff;
+}
+
+.profile-tile-person {
+  background: linear-gradient(160deg, #1fa3a5 0%, #13989b 100%);
+}
+
+.profile-tile-phone {
+  background: linear-gradient(160deg, #5b93d6 0%, #4a7fc4 100%);
+}
+
+.profile-tile-bell {
+  background: linear-gradient(160deg, #f6a53c 0%, #ef8b1f 100%);
+}
+
+.profile-row strong {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: 750;
+  color: var(--navy);
+  line-height: 1.25;
+}
+
+.profile-row .profile-sub {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+/* a card whose head holds a title and a trailing icon */
+.card-head-icon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.card-head-icon h2 {
+  margin: 0;
+}
+
+.card-head-icon .head-icon {
+  color: var(--orange-deep);
+}
+
+/* the outlined pill button on profile */
+.btn-outline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 750;
+  color: var(--red-deep);
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 12px 22px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.btn-outline-pill:hover,
+.btn-outline-pill:focus-visible {
+  border-color: var(--red-deep);
+  background: var(--red-tint);
+}
+
+/* page heading with a trailing avatar */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 14px;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: var(--text-3xl);
+}
+
+@media (max-width: 400px) {
+  .conf-grid {
+    gap: 8px;
+  }
+
+  .conf-card {
+    padding: 14px 7px;
+  }
+
+  .conf-card strong {
+    font-size: var(--text-sm);
+  }
+}
+
+/* ================================================================
+   Badge artwork, journey timeline, photo controls
+   ================================================================ */
+
+/* the illustrated badge mark */
+.badge-art {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+/* a shelf of badges, two to a row on a phone */
+.badge-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.shelf-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 14px 10px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+}
+
+.shelf-item.is-earned {
+  border-style: solid;
+  border-color: #f7ddc2;
+  background: linear-gradient(170deg, #fffaf3 0%, var(--orange-tint) 100%);
+}
+
+.shelf-name {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--navy);
+  line-height: 1.25;
+}
+
+.shelf-state {
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.shelf-won {
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--orange-deep);
+}
+
+.shelf-cond {
+  font-size: 11px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.badge-shelf-wide {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* a badge with its progress line, used on the front page */
+.badge-line {
+  align-items: center;
+}
+
+.badge-line .badge-track {
+  margin: 8px 0 4px;
+}
+
+/* ----------------------------------------------------- journey timeline */
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tl-item {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 0 0 18px;
+}
+
+.tl-item:last-child {
+  padding-bottom: 0;
+}
+
+/* the connecting rail */
+.tl-rail {
+  position: absolute;
+  left: 17px;
+  top: 34px;
+  bottom: -4px;
+  width: 3px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--teal-step-2) 0 5px,
+    transparent 5px 10px
+  );
+}
+
+.tl-item:last-child .tl-rail {
+  display: none;
+}
+
+.tl-item.is-done .tl-rail {
+  background: linear-gradient(to bottom, var(--teal) 0%, var(--teal-deep) 100%);
+}
+
+.tl-node {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  border: 2.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-weight: 800;
+  font-size: var(--text-sm);
+}
+
+.tl-num {
+  line-height: 1;
+}
+
+.tl-item.is-started .tl-node {
+  border-color: var(--teal);
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.tl-item.is-current .tl-node {
+  border-color: #ef8b1f;
+  background: linear-gradient(160deg, #ffb347 0%, #f07819 100%);
+  color: #ffffff;
+  box-shadow: 0 0 0 5px rgba(240, 120, 25, 0.16);
+}
+
+.tl-item.is-done .tl-node {
+  border-color: var(--teal-deep);
+  background: linear-gradient(160deg, #2fd0a8 0%, var(--teal-deep) 100%);
+  color: #ffffff;
+}
+
+/* the milestone card */
+.tl-card {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tl-item.is-current .tl-card {
+  border-color: #f6d3a8;
+  background: linear-gradient(150deg, #fffaf3 0%, #fdf0e0 100%);
+  box-shadow: 0 4px 16px rgba(240, 120, 25, 0.12);
+}
+
+.tl-item.is-done .tl-card {
+  border-color: var(--teal-step-2);
+  background: linear-gradient(150deg, #f4fdfa 0%, var(--teal-tint) 100%);
+}
+
+.tl-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tl-head strong {
+  font-size: var(--text-base);
+  font-weight: 750;
+  color: var(--navy);
+}
+
+.tl-state {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.tl-item.is-current .tl-state {
+  color: #a34c05;
+}
+
+.tl-item.is-done .tl-state {
+  color: var(--teal-deep);
+}
+
+.tl-meta {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 3px 0 8px;
+}
+
+.tl-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: #e6ecef;
+  overflow: hidden;
+}
+
+.tl-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34c6a8 0%, var(--teal-deep) 100%);
+}
+
+.tl-item.is-current .tl-meter-fill {
+  background: linear-gradient(90deg, #ffb347 0%, #f07819 100%);
+}
+
+/* ------------------------------------------------------------ photo UI */
+
+.photo-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.photo-avatar {
+  position: relative;
+  flex: 0 0 auto;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  overflow: visible;
+  background: linear-gradient(160deg, #2fd0a8 0%, var(--teal-deep) 100%);
+  display: grid;
+  place-items: center;
+}
+
+.photo-img {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-initials {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.photo-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--teal-deep);
+  color: var(--teal-deep);
+  display: grid;
+  place-items: center;
+}
+
+.photo-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.photo-meta strong {
+  font-size: var(--text-lg);
+  font-weight: 750;
+  color: var(--navy);
+  line-height: 1.25;
+}
+
+.photo-change {
+  align-self: flex-start;
+  margin-top: 4px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--teal-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* the evidence photo picker: a real target, not an icon */
+.photo-drop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: #fbfdfd;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.photo-drop:hover,
+.photo-drop:focus-within {
+  border-color: var(--teal-deep);
+  background: var(--teal-tint);
+}
+
+.photo-drop-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.photo-drop:hover .photo-drop-icon {
+  background: var(--surface);
+}
+
+.photo-drop-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.photo-drop-text strong {
+  font-size: var(--text-base);
+  color: var(--navy);
+}
+
+.photo-drop-sub {
+  font-size: 12px;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photo-drop-action {
+  flex: 0 0 auto;
+  font-size: var(--text-sm);
+  font-weight: 750;
+  color: var(--teal-deep);
+}
+
+/* --------------------------------------------------- richer nav icons */
+
+/* Illustration icons are full colour, so the active tab is marked by a pill
+   behind the icon and a heavier label, not by tinting the artwork. */
+.nav-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 28px;
+  border-radius: 11px;
+  transition: background 120ms ease;
+}
+
+.bottom-nav-item.is-active::before {
+  display: none;
+}
+
+.bottom-nav-item.is-active .nav-icon {
+  background: var(--teal-tint);
+}
+
+.nav-label {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.bottom-nav-item.is-active .nav-label {
+  font-weight: 800;
+  color: var(--teal-deep);
+}
+
+/* ================================================================
+   Sign in screen
+   It has no app header, so the sheet closes on all four corners and
+   carries the brand itself.
+   ================================================================ */
+
+.login-shell {
+  border-radius: 26px;
+  margin: 12px auto 0;
+}
+
+.login-brand {
+  margin: 0 0 16px;
+  /* The lockup image is display:block, so text-align will never centre it.
+     A grid container is the reliable way. */
+  display: grid;
+  place-items: center;
+}
+
+/* the single line of welcome beneath the logo, per the minimal login screen */
+.login-welcome {
+  text-align: center;
+  margin: 0 0 20px;
+  font-size: var(--text-2xl);
+}
+
+/* the three-line explanation, before the form */
+.welcome-list {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.welcome-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.welcome-list strong {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 750;
+  color: var(--navy);
+  line-height: 1.3;
+}
+
+.welcome-sub {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.welcome-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.welcome-icon-burst {
+  background: linear-gradient(160deg, #e7f7f2 0%, #d9f2ea 100%);
+  color: var(--teal-deep);
+}
+
+.welcome-icon-confidence {
+  background: #fdf3e6;
+  color: var(--orange-deep);
+}
+
+.welcome-icon-mission {
+  background: #eef3fb;
+  color: #3d6ea8;
+}
+
+/* the same rounded sheet on a wide screen */
+@media (min-width: 900px) {
+  .login-shell {
+    border-radius: 22px;
+    margin-top: 12px;
+  }
+}
+
+/* the claim / sign-in switch: a quiet single line below the card */
+.login-switch {
+  margin: 8px 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.login-switch button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--teal-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* keep the form within reach on a small phone: the explanation stays, but the
+   spacing is tightened so Sign in is not pushed far down the screen */
+@media (max-width: 420px) {
+  .login-shell h1 {
+    font-size: var(--text-xl);
+  }
+
+  .login-brand {
+    margin-bottom: 10px;
+  }
+}
+
+/* ------------------------------------------------------ course tabs */
+
+.course-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.course-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.course-tab.is-active {
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: #ffffff;
+}
+
+.course-tab:not(.is-active):active {
+  background: var(--line);
+}
+
+/* ------------------------------------------------------ course picker */
+
+/* Mobile-first: exactly two columns on a phone, so four courses fill a 2 by 2
+   grid. No desktop breakpoints and no rule that collapses to one column. The
+   whole tile is the touch target. */
+.course-picker {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.course-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 138px;
+  padding: 12px 10px;
+  border-radius: var(--radius-lg);
+  color: #ffffff;
+  text-decoration: none;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.course-tile:active {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.course-tile-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+}
+
+.course-tile-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+  font-size: var(--text-sm);
+  font-weight: 750;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.course-tile-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.course-tile-bar {
+  flex: 1 1 0;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+}
+
+.course-tile-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.course-tile-pct {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 750;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A course that is not built yet. Muted grey, not a brand hue, and white text
+   on it clears 4.5 (5.4 on the light stop, 7.0 on the dark). No link, no
+   pointer: the badge is the message. */
+.course-tile.is-soon {
+  background: linear-gradient(160deg, #55636d 0%, #3f4c55 100%);
+  cursor: default;
+}
+
+.course-tile.is-soon:active {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.course-tile-badge {
+  margin-top: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------ course day view */
+
+.course-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--teal-deep);
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+
+/* ------------------------------------------------------- course welcome */
+
+.welcome-card {
+  padding: 20px 18px 22px;
+}
+
+.welcome-title {
+  margin-bottom: 8px;
+}
+
+.welcome-note {
+  margin: 0 0 16px;
+}
+
+/* The course introduction clip, and any teaching-card video. A phone is not a
+   cinema: keep the 16:9 frame, cap the height so the start button stays in
+   view, and let it fill the card. The black plate holds the frame before the
+   poster paints, so the layout never jumps. */
+.video-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 60vh;
+  border-radius: var(--radius);
+  background: #000;
+  box-shadow: var(--shadow-sm);
+  margin: 4px 0 16px;
+}
+
+/* The course introduction is vertical (9:16), so it gets its own frame rather
+   than the 16:9 teaching-card box, and is capped so the start button stays in
+   view on a tall phone. */
+.video-frame {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 4px auto 16px;
+  aspect-ratio: 9 / 16;
+  max-height: 70vh;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+  box-shadow: var(--shadow-sm);
+}
+
+.video-frame > iframe,
+.video-frame > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+
+/* ================================================================
+   Loading skeletons, AC-106
+   A skeleton rather than a spinner, so the layout does not jump when
+   the data lands. The shimmer is slow on purpose: a fast pulse reads
+   as urgency on a screen where nothing is happening.
+   ================================================================ */
+
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    #e4eaee 0%,
+    #eef3f5 40%,
+    #e4eaee 80%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.8s ease-in-out infinite;
+}
+
+.skeleton-title {
+  height: 30px;
+  width: 62%;
+}
+
+.skeleton-line {
+  height: 14px;
+  width: 100%;
+}
+
+.skeleton-line.short {
+  width: 44%;
+}
+
+.skeleton-card {
+  height: 92px;
+  border-radius: var(--radius);
+}
+
+.skeleton-card.tall {
+  height: 168px;
+  border-radius: var(--radius-lg);
+}
+
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 160% 0;
+  }
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+/* Reduced motion: hold a flat tint rather than sweeping. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: #e9eef1;
+  }
+}
+
+/* ================================================================
+   Leaderboard, 5.8
+   ================================================================ */
+
+.leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.leaderboard-row .rank {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--ink-soft);
+  width: 24px;
+}
+
+.medal {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+}
+
+.medal-gold { border-color: #f59b1b; color: #f59b1b; }
+.medal-silver { border-color: #c9d1d9; color: #c9d1d9; }
+.medal-bronze { border-color: #a67c52; color: #a67c52; }
+
+.leaderboard-row .name {
+  flex: 1;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.leaderboard-row .points {
+  font-weight: 750;
+  color: var(--navy);
+}
+
+/* Isolated "you" row */
+.card-start .row-between {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-start .rank {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  background: var(--teal-tint);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+/* ================================================================
+   Installed app: edge to edge, AC 8.3 and the mobile brief
+   The app draws under the notch and the home indicator, so those
+   regions are padded rather than avoided. Only applies once installed,
+   because a browser tab already reserves its own chrome.
+   ================================================================ */
+
+/* Keep the header clear of the notch when installed. */
+.appbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* The floating bar already reserves the home indicator; this makes the
+   bottom padding total explicit so a new bar height cannot clip it. */
+.bottom-nav {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* In a normal tab the safe-area values are zero, so nothing changes. */
+@supports (padding: max(0px)) {
+  .appbar {
+    padding-top: max(env(safe-area-inset-top, 0px), 0px);
+  }
+}
+
+/* Left and right insets matter in landscape on a notched phone. */
+@media (orientation: landscape) {
+  .appbar,
+  .shell {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* ---------------------------------------------------- install prompt */
+
+.install-card {
+  background: linear-gradient(150deg, #ffffff 0%, var(--teal-tint) 100%);
+  border: 1px solid var(--teal-step-2);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.install-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.install-head strong {
+  font-size: var(--text-base);
+  font-weight: 750;
+  color: var(--navy);
+  line-height: 1.3;
+}
+
+.install-dismiss {
+  flex: 0 0 auto;
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.install-body {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+
+.install-body strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.install-card .btn-gradient {
+  width: auto;
+}
+
+
+/* ================================================================
+   Tap targets and headers, from the Dec 2026 review
+   Small links were 16px tall. A finger needs 44. The visual size
+   stays modest; the target is padded to the minimum.
+   ================================================================ */
+
+.fine-print a,
+.install-body a,
+.card a:not(.btn):not(.btn-gradient):not(.tile-card) {
+  display: inline-block;
+  min-height: 44px;
+  padding: 12px 2px;
+  line-height: 1.35;
+  vertical-align: middle;
+}
+
+.signout-link {
+  min-height: 44px;
+  padding: 12px 0;
+}
+
+.photo-change {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.install-dismiss {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  margin: -10px -10px 0 0;
+}
+
+.login-switch button {
+  min-height: 44px;
+  padding: 12px 2px;
+}
+
+/* Keep footer spacing sane once the links are padded. */
+.fine-print {
+  line-height: 1.5;
+}
+
+/* Badges inside the leaderboard: small, bright icons. */
+.lb-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lb-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 62px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: var(--teal-tint);
+  filter: saturate(1.4);
+}
+
+.lb-badge:not(.is-earned) {
+  opacity: 0.82;
+}
+
+.lb-badge-name {
+  font-size: 10px;
+  font-weight: 650;
+  color: var(--navy);
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* Tiny badge icons beside each name on the leaderboard list. */
+.leaderboard-row .row-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+}

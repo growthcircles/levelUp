@@ -1,0 +1,684 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+
+import {
+  answeredCount,
+  canAdvance,
+  currentQuestion,
+  reducer,
+  startSession,
+  summarise,
+  type DailyChallengeState,
+  type SessionQuestion,
+} from "../../lib/domain/lesson-session.ts";
+import type { Confidence } from "../../lib/domain/types.ts";
+import type {
+  CategoriseBody,
+  FillBlankBody,
+  OrderingBody,
+  QuestionType,
+  Response,
+} from "../../lib/domain/question-types.ts";
+import { enqueueAnswer, enqueueComplete } from "../../lib/offline/queue.ts";
+import {
+  ArrowLeftInlineIcon,
+  BadgeCheckIcon,
+  CrossIcon,
+  QuestionIcon,
+  TickCircleIcon,
+  TickIcon,
+  WaveIcon,
+} from "../ui/Icons.tsx";
+
+/**
+ * The learner DailyChallenge flow.
+ *
+ * Every decision about what may happen next lives in the reducer in
+ * lib/domain/lesson-session.ts, which is tested without a browser. This
+ * component only renders and dispatches.
+ *
+ * Accessibility, per 8.4 and 8.8: correct and incorrect are never signalled by
+ * colour alone, every control is a real button, and the completion screen never
+ * asks about job impact on the day of learning (5.10.5).
+ */
+
+interface ServedDailyChallenge {
+  DailyChallengeId: string;
+  isBaseline: boolean;
+  questions: SessionQuestion[];
+  /** Answers already recorded, so a resumed session starts at the first unanswered question. */
+  answered?: Record<string, { correct: boolean; confidence: Confidence }>;
+}
+
+const CONFIDENCE_LABELS: Array<{
+  value: Confidence;
+  label: string;
+  hint: string;
+  icon: (p: { size?: number }) => React.ReactElement;
+}> = [
+  { value: "not_sure", label: "Not sure", hint: "I am guessing", icon: QuestionIcon },
+  { value: "fairly_sure", label: "Fairly sure", hint: "I think so", icon: WaveIcon },
+  { value: "certain", label: "Certain", hint: "I know this", icon: BadgeCheckIcon },
+];
+
+/** One instruction line per question type, so the learner knows how to answer. */
+const QUESTION_INSTRUCTIONS: Record<QuestionType, string> = {
+  single_choice: "Pick the best response.",
+  multi_choice: "Select everything that applies.",
+  fill_blank: "Tap to fill the blank.",
+  ordering: "Tap items to build the correct order.",
+  categorise: "Tap each item, then tap its bucket.",
+  fill_blank_drag: "Tap to fill the blank.",
+  ordering_drag: "Tap items to build the correct order.",
+  matching: "Tap each item, then tap its bucket.",
+};
+
+export function DailyChallengeRunner({
+  DailyChallenge,
+  courseId,
+  missionDue = false,
+}: {
+  DailyChallenge: ServedDailyChallenge;
+  courseId?: string;
+  missionDue?: boolean;
+}) {
+  const [state, dispatch] = useReducer(reducer, DailyChallenge, (b) =>
+    startSession({
+      DailyChallengeId: b.DailyChallengeId,
+      isBaseline: b.isBaseline,
+      questions: b.questions,
+      // A resume skips questions answered before the learner navigated away, and
+      // returns them to the exact point they left off (AC-52).
+      alreadyAnswered: b.answered,
+    }),
+  );
+  const [elapsedMs, setElapsedMs] = useState<number | null>(null);
+  // Set once the DailyChallenge is reported as complete, so a re-render cannot repost.
+  const completionPosted = useRef(false);
+  // Guards against a double tap on the confidence buttons, which would send
+  // the same answer twice: the second reply is "already answered" and, without
+  // this, skipped the feedback the learner was waiting for.
+  const inFlight = useRef<string | null>(null);
+  // Set in an effect rather than in render, because reading the clock is a
+  // side effect and React may render more than once.
+  const startedAt = useRef<number>(0);
+
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
+
+  const q = currentQuestion(state);
+  const total = state.questions.length;
+  const done = answeredCount(state);
+
+  // Per-type interaction data for the question screen.
+  const fillBlankBody = q && q.questionType === "fill_blank" ? (q.body as FillBlankBody) : null;
+  const orderingBody = q && q.questionType === "ordering" ? (q.body as OrderingBody) : null;
+  const categoriseBody = q && q.questionType === "categorise" ? (q.body as CategoriseBody) : null;
+  // The ordering shown starts as the identity order until the learner rearranges it.
+  const orderItems: number[] =
+    orderingBody && state.order.length > 0
+      ? state.order
+      : orderingBody
+        ? orderingBody.items.map((_, index) => index)
+        : [];
+  // For fill in the blank, the Continue control only appears once every blank is filled.
+  const blanksComplete =
+    fillBlankBody !== null
+      ? fillBlankBody.accepted.every((_, index) => (state.values[index] ?? "") !== "")
+      : false;
+
+  /**
+   * Send one answer. Called from an event handler, never from an effect, so the
+   * component never sets state synchronously during render or on mount.
+   */
+  const submit = useCallback(async (next: DailyChallengeState) => {
+    const question = next.questions[next.index];
+    if (!question || next.confidence === null) {
+      return;
+    }
+    if (inFlight.current === question.id) return;
+    inFlight.current = question.id;
+    let response: Response;
+    if (question.questionType === "multi_choice") {
+      response = { indices: next.selectedIndices };
+    } else if (question.questionType === "fill_blank") {
+      const body = question.body as FillBlankBody;
+      // Pad missing blanks with empty strings so grading never sees a
+      // shorter array than the question has blanks.
+      const given = next.values.slice(0, body.accepted.length);
+      while (given.length < body.accepted.length) given.push("");
+      response = { values: given };
+    } else if (question.questionType === "ordering") {
+      const body = question.body as OrderingBody;
+      // Until the learner rearranges anything the order is the identity.
+      response = { order: next.order.length > 0 ? next.order : body.items.map((_, i) => i) };
+    } else if (question.questionType === "categorise") {
+      response = { bucketByItem: next.bucketByItem };
+    } else {
+      response = { index: next.selectedIndex ?? -1 };
+    }
+
+    const payload = {
+      DailyChallengeId: next.DailyChallengeId,
+      questionId: question.id,
+      response,
+      confidence: next.confidence,
+      cardShown: question.teachFirst && question.cardId !== null,
+    };
+    const saveOffline = () => {
+      enqueueAnswer(payload);
+      dispatch({ type: "answer_saved_offline" });
+    };
+    try {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        saveOffline();
+        return;
+      }
+      const res = await fetch("/api/daily-challenge/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        dispatch({
+          type: "grade_failed",
+          message:
+            res.status === 401
+              ? "Your session has expired. Please sign in again."
+              : "We could not save that answer. Check your connection and try again.",
+        });
+        return;
+      }
+
+      const data = (await res.json()) as {
+        correct?: boolean;
+        correctServedIndex?: number;
+        correctText?: string;
+        explanation?: string;
+        teachback?: string | null;
+        status?: string;
+      };
+
+      if (data.status === "already_answered") {
+        // Resuming a DailyChallenge: this item was answered before, so move on rather
+        // than waiting for feedback that will never arrive. The action carries
+        // the question id so a late duplicate reply cannot advance the DailyChallenge
+        // past a question the learner is looking at.
+        dispatch({ type: "skip_answered", questionId: question.id });
+        return;
+      }
+
+      dispatch({
+        type: "grade_succeeded",
+        feedback: {
+          correct: Boolean(data.correct),
+          correctServedIndex: data.correctServedIndex ?? 0,
+          correctText: data.correctText ?? "",
+          explanation: data.explanation ?? "",
+          teachback: data.teachback ?? null,
+        },
+      });
+    } catch {
+      // No connection: keep the answer on the phone and send it when online.
+      saveOffline();
+    } finally {
+      inFlight.current = null;
+    }
+  }, []);
+
+  /** Choosing confidence both records it and sends the answer. */
+  function chooseConfidence(value: Confidence) {
+    const action = { type: "set_confidence", confidence: value } as const;
+    const next = reducer(state, action);
+    dispatch(action);
+    void submit(next);
+  }
+
+  /** Advancing records the elapsed time and closes the DailyChallenge server side. */
+  function handleAdvance() {
+    if (state.index + 1 >= total) {
+      const elapsed = Date.now() - startedAt.current;
+      setElapsedMs(elapsed);
+      if (!completionPosted.current) {
+        completionPosted.current = true;
+        const complete = { DailyChallengeId: state.DailyChallengeId, durationMs: elapsed };
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          enqueueComplete(complete);
+        } else {
+          void fetch("/api/daily-challenge/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(complete),
+          })
+            .then((res) => {
+              if (!res.ok) enqueueComplete(complete);
+            })
+            .catch(() => {
+              // Keep it queued, so it uploads when the connection returns.
+              enqueueComplete(complete);
+            });
+        }
+      }
+    }
+    dispatch({ type: "advance" });
+  }
+
+  return (
+    <main className="shell">
+      <Link
+        className="course-back"
+        href={courseId ? `/courses/${courseId}/lessons` : "/home"}
+      >
+        <ArrowLeftInlineIcon size={15} /> Back
+      </Link>
+      <header className="lesson-head">
+        <p className="eyebrow">
+          {state.isBaseline ? "Starting check" : "Today's DailyChallenge"}
+          {` \u00b7 ${Math.min(done + 1, total)} of ${total}`}
+        </p>
+        <div className="seg-track" aria-hidden="true">
+          {state.questions.map((question, i) => (
+            <span
+              key={question.id}
+              className={
+                state.answers[question.id]
+                  ? "seg is-past"
+                  : i === state.index
+                    ? "seg is-now"
+                    : "seg"
+              }
+            />
+          ))}
+        </div>
+        <p className="muted" aria-live="polite">
+          Each correct response can get you upto 10 points.
+        </p>
+      </header>
+
+      {state.phase === "card" && q ? (
+        <section className="card">
+          {q.cardType === "video" ? (
+            <>
+              <p className="eyebrow">Before you answer</p>
+              <h2>{q.stem}</h2>
+              <p className="muted">Watch the video, then answer the question that follows.</p>
+              <video
+                controls
+                className="video-player"
+                poster={q.posterUrl ?? "/videos/opening_ver2.jpg"}
+                onEnded={() => {
+                  if (q.cardId) {
+                    dispatch({ type: "mark_video_complete", cardId: q.cardId });
+                    dispatch({ type: "dismiss_card" });
+                  }
+                }}
+              >
+                <source
+                  src={q.videoUrl ?? "/videos/opening_ver2.mp4"}
+                  type="video/mp4"
+                />
+                Your browser does not support the video tag.
+              </video>
+            </>
+          ) : (
+            <>
+              <p className="eyebrow">Before you answer</p>
+              <h2>{q.stem}</h2>
+              <p className="muted">
+                Read this, then answer the question that follows.
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => dispatch({ type: "dismiss_card" })}
+              >
+                I have read it
+              </button>
+            </>
+          )}
+        </section>
+      ) : null}
+
+      {(state.phase === "question" || state.phase === "confidence") && q ? (
+        <section className="card">
+          <h2 style={{ fontSize: "var(--text-xl)", marginBottom: 16 }}>
+            {q.stem}
+          </h2>
+          <p className="muted" style={{ marginBottom: 12 }}>
+            {QUESTION_INSTRUCTIONS[q.questionType]}
+          </p>
+          {q.questionType === "single_choice" ? (
+            <div role="group" aria-label="Answers">
+              {q.options.map((option, index) => {
+                const chosen = state.selectedIndex === index;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    className={chosen ? "opt-card is-chosen" : "opt-card"}
+                    onClick={() => dispatch({ type: "select_option", index })}
+                    disabled={state.phase === "confidence"}
+                    aria-pressed={chosen}
+                  >
+                    <span className="opt-letter" aria-hidden="true">
+                      {String.fromCharCode(65 + index)}
+                    </span>
+                    <span className="opt-text">{option}</span>
+                    {chosen ? (
+                      <span className="opt-check">
+                        <TickCircleIcon size={22} />
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+          {q.questionType === "multi_choice" ? (
+            <div role="group" aria-label="Answers">
+              {q.options.map((option, index) => {
+                const chosen = state.selectedIndices.includes(index);
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    className={chosen ? "opt-card is-chosen" : "opt-card"}
+                    onClick={() => dispatch({ type: "toggle_option", index })}
+                    disabled={state.phase === "confidence"}
+                    aria-pressed={chosen}
+                  >
+                    <span className="opt-letter" aria-hidden="true">
+                      {String.fromCharCode(65 + index)}
+                    </span>
+                    <span className="opt-text">{option}</span>
+                    {chosen ? (
+                      <span className="opt-check">
+                        <TickCircleIcon size={22} />
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+          {q.questionType === "fill_blank" && fillBlankBody ? (
+            <div role="group" aria-label="Blanks">
+              {fillBlankBody.accepted.map((_, blankIndex) => (
+                <input
+                  key={blankIndex}
+                  type="text"
+                  value={state.values[blankIndex] ?? ""}
+                  onChange={(event) =>
+                    dispatch({
+                      type: "set_value",
+                      blankIndex,
+                      value: event.target.value,
+                    })
+                  }
+                  placeholder={`Blank ${blankIndex + 1}`}
+                />
+              ))}
+            </div>
+          ) : null}
+          {q.questionType === "ordering" && orderingBody ? (
+            <div role="group" aria-label="Order">
+              {orderItems.map((itemIndex, position) => (
+                <div key={itemIndex} className="order-row">
+                  <span>{orderingBody.items[itemIndex]}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      dispatch({ type: "move_item", fromIndex: position, toIndex: position - 1 })
+                    }
+                    disabled={position === 0}
+                  >
+                    Move up
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      dispatch({ type: "move_item", fromIndex: position, toIndex: position + 1 })
+                    }
+                    disabled={position === orderItems.length - 1}
+                  >
+                    Move down
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {q.questionType === "categorise" && categoriseBody ? (
+            <div role="group" aria-label="Buckets">
+              {categoriseBody.items.map((item, itemIndex) => (
+                <div key={item}>
+                  <span>{item}</span>
+                  {categoriseBody.buckets.map((bucket, bucketIndex) => {
+                    const chosen = state.bucketByItem[itemIndex] === bucketIndex;
+                    return (
+                      <button
+                        key={bucket}
+                        type="button"
+                        className={chosen ? "opt-card is-chosen" : "opt-card"}
+                        onClick={() => dispatch({ type: "assign_bucket", itemIndex, bucketIndex })}
+                        aria-pressed={chosen}
+                      >
+                        {bucket}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {state.phase === "question" && q.questionType !== "single_choice" && (q.questionType !== "fill_blank" || blanksComplete) ? (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => dispatch({ type: "confirm_selection" })}
+            >
+              Continue
+            </button>
+          ) : null}
+        </section>
+      ) : null}
+
+      {state.phase === "confidence" ? (
+        <section className="card">
+          <h2 style={{ fontSize: "var(--text-xl)" }}>How sure are you?</h2>
+          <div className="conf-grid" role="group" aria-label="How sure are you?">
+            {CONFIDENCE_LABELS.map((c) => {
+              const Icon = c.icon;
+              return (
+                <button
+                  key={c.value}
+                  type="button"
+                  className={`conf-card conf-${c.value}`}
+                  onClick={() => chooseConfidence(c.value)}
+                >
+                  <span className="conf-icon">
+                    <Icon size={26} />
+                  </span>
+                  <strong>{c.label}</strong>
+                  <span className="conf-hint">{c.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {state.phase === "submitting" ? (
+        <section className="card" aria-busy="true">
+          <p className="muted">Saving your answer…</p>
+        </section>
+      ) : null}
+
+      {state.phase === "error" ? (
+        <section className="card card-error" role="alert">
+          <p>
+            <span className="cross" aria-hidden="true">
+              ✕
+            </span>{" "}
+            {state.error}
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => dispatch({ type: "retry" })}
+          >
+            Try again
+          </button>
+        </section>
+      ) : null}
+
+      {state.phase === "feedback" && state.feedback && q ? (
+        <section
+          className={
+            state.feedback.correct
+              ? "card feedback-card is-correct"
+              : "card feedback-card is-wrong"
+          }
+        >
+          <div className="verdict">
+            <span
+              className={
+                state.feedback.correct
+                  ? "verdict-icon verdict-right"
+                  : "verdict-icon verdict-wrong"
+              }
+              aria-hidden="true"
+            >
+              {state.feedback.correct ? <TickIcon size={18} /> : <CrossIcon size={18} />}
+            </span>
+            <strong>{state.feedback.correct ? "Correct" : "Incorrect"}</strong>
+          </div>
+          {!state.feedback.correct ? (
+            <div className="answer-reveal">
+              <span className="muted">The answer was</span>
+              <br />
+              <strong>
+                {/*
+                  The letter and the text both come from the served order, which
+                  is what the learner saw. Previously this used the canonical index
+                  against the shuffled list, so it named the wrong option.
+                */}
+                {String.fromCharCode(65 + state.feedback.correctServedIndex)}.{" "}
+                {state.feedback.correctText ||
+                  q.options[state.feedback.correctServedIndex] ||
+                  ""}
+              </strong>
+            </div>
+          ) : null}
+          <p>{state.feedback.explanation}</p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleAdvance}
+            disabled={!canAdvance(state)}
+          >
+            {state.index + 1 >= total ? "Finish" : "Next question"}
+          </button>
+        </section>
+      ) : null}
+
+      {state.phase === "offline_saved" ? (
+        <section className="card" role="status">
+          <div className="verdict">
+            <span className="verdict-icon verdict-right" aria-hidden="true">
+              <TickIcon size={18} />
+            </span>
+            <strong>Saved on your phone</strong>
+          </div>
+          <p>
+            Your answer is saved. It will be sent when you have internet again.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleAdvance}
+            disabled={!canAdvance(state)}
+          >
+            {state.index + 1 >= total ? "Finish" : "Next question"}
+          </button>
+        </section>
+      ) : null}
+
+      {state.phase === "complete" ? (
+        <DailyChallengeComplete
+          state={state}
+          elapsedMs={elapsedMs ?? 0}
+          courseId={courseId}
+          missionDue={missionDue}
+        />
+      ) : null}
+    </main>
+  );
+}
+
+function DailyChallengeComplete({
+  state,
+  elapsedMs,
+  courseId,
+  missionDue,
+}: {
+  state: DailyChallengeState;
+  elapsedMs: number;
+  courseId?: string;
+  missionDue?: boolean;
+}) {
+  const s = summarise(state);
+  const seconds = Math.max(1, Math.round(elapsedMs / 1000));
+  // Return to the course this DailyChallenge belonged to, not the default tab.
+  const course =
+    courseId ??
+    (typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("course")
+      : null);
+  const homeHref = course ? `/home?course=${course}` : "/home";
+  const missionHref = course ? `/missions?course=${course}` : "/missions";
+
+  return (
+    <section className="card">
+      <p className="eyebrow">DailyChallenge complete</p>
+      {state.offline ? (
+        <p>
+          Your answers are saved on this phone. We will send them when you have
+          internet. Your score will update then.
+        </p>
+      ) : (
+        <>
+          <div className="stat-row" style={{ margin: "10px 0 14px" }}>
+            <div className="stat">
+              <span className="stat-value">{s.correct}</span>
+              <span className="stat-label">Correct</span>
+            </div>
+            <div className="stat">
+              <span className="stat-value">{s.total - s.correct}</span>
+              <span className="stat-label">To practise</span>
+            </div>
+            <div className="stat stat-earned">
+              <span className="stat-value">{s.correct * 10}</span>
+              <span className="stat-label">Points</span>
+            </div>
+          </div>
+          <p className="muted">
+            That took {Math.floor(seconds / 60)}m {seconds % 60}s.
+          </p>
+        </>
+      )}
+      {missionDue ? (
+        <a className="btn btn-primary" href={missionHref}>
+          Go to your mission
+        </a>
+      ) : (
+        <a className="btn btn-primary" href={homeHref}>
+          Back to home
+        </a>
+      )}
+    </section>
+  );
+}

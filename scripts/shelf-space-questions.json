@@ -1,0 +1,306 @@
+{
+  "baseline": [
+    {
+      "id": "A01",
+      "type": "single_selection",
+      "prompt": "What is share of shelf?",
+      "options": ["Space our products occupy compared with other brands", "All space in the store", "Space in the stockroom"],
+      "correct": 0,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    },
+    {
+      "id": "A02",
+      "type": "single_selection",
+      "prompt": "What should we compare our shelf space with?",
+      "options": ["Number of shoppers", "Agreed shelf allocation", "Store opening hours"],
+      "correct": 1,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    },
+    {
+      "id": "A03",
+      "type": "single_selection",
+      "prompt": "Our agreed space is reduced. What should we do?",
+      "options": ["Move another brand without permission", "Ignore it", "Record and report it"],
+      "correct": 2,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    },
+    {
+      "id": "A04",
+      "type": "single_selection",
+      "prompt": "We agreed on six facings but have four. How many are missing?",
+      "options": ["Two", "Four", "Six"],
+      "correct": 0,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    },
+    {
+      "id": "A05",
+      "type": "single_selection",
+      "prompt": "A competitor occupies our agreed space. What should we do?",
+      "options": ["Remove their products", "Check and speak with the supervisor", "Hide our products"],
+      "correct": 1,
+      "feedbackCorrect": null,
+      "feedbackIncorrect": null,
+      "difficulty": 1
+    }
+  ],
+  "practice": [
+    {
+      "id": "SS-01",
+      "type": "single_selection",
+      "prompt": "Why is it important to protect our shelf space?",
+      "options": ["Our products are easy for shoppers to find", "We can store more in the back store", "We can reduce store visits"],
+      "correct": 0,
+      "feedbackCorrect": "Correct! Good shelf space helps shoppers see and find our products.",
+      "feedbackIncorrect": "Not quite. Good shelf space helps shoppers see and find our products.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-02",
+      "type": "single_selection",
+      "prompt": "What does share of shelf mean?",
+      "options": ["Total shelves in the store", "Space our products occupy compared with other brands", "Space in the back store"],
+      "correct": 1,
+      "feedbackCorrect": "Correct! Share of shelf compares our display space with other brands.",
+      "feedbackIncorrect": "Not quite. Share of shelf compares our display space with other brands.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-03",
+      "type": "multiple_selection",
+      "prompt": "When checking our shelf space, what should we look for?",
+      "options": ["Our agreed space", "Whether another brand has moved into our space", "Whether our products are easy to see", "Number of shopping trolleys"],
+      "correct": [0, 1, 2],
+      "feedbackCorrect": "Correct! Check our agreed space, changes and visibility.",
+      "feedbackIncorrect": "Not quite. Check our agreed space, changes and visibility.",
+      "difficulty": 2
+    },
+    {
+      "id": "SS-04",
+      "type": "single_selection",
+      "prompt": "Another brand occupies part of our agreed shelf space. What should we do?",
+      "options": ["Move their products immediately", "Ignore it", "Check our allocation and report it"],
+      "correct": 2,
+      "feedbackCorrect": "Correct! Report the issue; do not move other brands without permission.",
+      "feedbackIncorrect": "Not quite. Report the issue; do not move other brands without permission.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-05",
+      "type": "tap_fill_blank",
+      "prompt": "The space our products occupy on a shelf is our ____.",
+      "choices": ["share of shelf", "stock level", "selling price"],
+      "correct": "share of shelf",
+      "feedbackCorrect": "Correct! Share of shelf is our display space.",
+      "feedbackIncorrect": "Not quite. Share of shelf is our display space.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-06",
+      "type": "multiple_selection",
+      "prompt": "Our shelf space has been reduced. What should we do?",
+      "options": ["Check how much space is lost", "Inform floor supervisor", "Record in our store report", "Remove competing products without permission"],
+      "correct": [0, 1, 2],
+      "feedbackCorrect": "Correct! Check, discuss and report changes; never move competitor stock without permission.",
+      "feedbackIncorrect": "Not quite. Check, discuss and report changes; never move competitor stock without permission.",
+      "difficulty": 2
+    },
+    {
+      "id": "SS-07",
+      "type": "reorder",
+      "prompt": "Put the shelf-space checking steps in order.",
+      "tiles": ["Check agreed space", "Look at actual space", "Compare actual with agreed", "Report any problem"],
+      "correct": [0, 1, 2, 3],
+      "feedbackCorrect": "Correct! Know the agreed space, compare, then report.",
+      "feedbackIncorrect": "Not quite. Know the agreed space, compare, then report.",
+      "difficulty": 3
+    },
+    {
+      "id": "SS-08",
+      "type": "single_selection",
+      "prompt": "Our brand should have four sections, but today has three. What does this mean?",
+      "options": ["Space increased", "Space reduced", "Space unchanged"],
+      "correct": 1,
+      "feedbackCorrect": "Correct! Three is one less than the agreed four.",
+      "feedbackIncorrect": "Not quite. Three is one less than the agreed four.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-09",
+      "type": "single_selection",
+      "prompt": "Our milk has five facings instead of seven. How many have we lost?",
+      "options": ["One", "Two", "Three"],
+      "correct": 1,
+      "feedbackCorrect": "Correct! Seven minus five equals two lost facings.",
+      "feedbackIncorrect": "Not quite. Seven minus five equals two lost facings.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-10",
+      "type": "single_selection",
+      "prompt": "Why check our shelf space every day?",
+      "options": ["It can change between visits", "All products must be moved daily", "We must change our allocation daily"],
+      "correct": 0,
+      "feedbackCorrect": "Correct! Daily checks help us notice changes early.",
+      "feedbackIncorrect": "Not quite. Daily checks help us notice changes early.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-11",
+      "type": "multiple_selection",
+      "prompt": "Our yoghurt has less space than agreed. What should we record?",
+      "options": ["Store name", "Agreed space", "Actual space", "Number of shoppers"],
+      "correct": [1, 2],
+      "feedbackCorrect": "Correct! Record where the problem happened and the difference.",
+      "feedbackIncorrect": "Not quite. Record where the problem happened and the difference.",
+      "difficulty": 2
+    },
+    {
+      "id": "SS-12",
+      "type": "single_selection",
+      "prompt": "The supervisor says our space has been reduced. What should we do?",
+      "options": ["Argue", "Accept it without reporting", "Ask politely and report the change"],
+      "correct": 2,
+      "feedbackCorrect": "Correct! Clarify the change and inform our company.",
+      "feedbackIncorrect": "Not quite. Clarify the change and inform our company.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-13",
+      "type": "tap_fill_blank",
+      "prompt": "Each product facing shows the ____ of a product to shoppers.",
+      "choices": ["front", "back", "bottom"],
+      "correct": "front",
+      "feedbackCorrect": "Correct! A facing is the visible front of a product.",
+      "feedbackIncorrect": "Not quite. A facing is the visible front of a product.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-14",
+      "type": "single_selection",
+      "prompt": "Our laban has its agreed space, but another brand has more. What should we do?",
+      "options": ["Take some of their space", "Keep checking our agreed space", "Move our products without permission"],
+      "correct": 1,
+      "feedbackCorrect": "Correct! Protect our allocation, not another brand's space.",
+      "feedbackIncorrect": "Not quite. Protect our allocation, not another brand's space.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-15",
+      "type": "multiple_selection",
+      "prompt": "What can happen when our shelf space is reduced?",
+      "options": ["Fewer products visible", "Harder to notice our products", "Less display room", "Products become cheaper automatically"],
+      "correct": [0, 1, 2],
+      "feedbackCorrect": "Correct! Less space can reduce visibility and capacity.",
+      "feedbackIncorrect": "Not quite. Less space can reduce visibility and capacity.",
+      "difficulty": 2
+    },
+    {
+      "id": "SS-16",
+      "type": "reorder",
+      "prompt": "Put these actions in order after a shelf-space change.",
+      "tiles": ["Check agreed allocation", "Confirm actual space", "Speak with floor supervisor", "Inform our company"],
+      "correct": [0, 1, 2, 3],
+      "feedbackCorrect": "Correct! Confirm facts, discuss, then report.",
+      "feedbackIncorrect": "Not quite. Confirm facts, discuss, then report.",
+      "difficulty": 3
+    },
+    {
+      "id": "SS-17",
+      "type": "single_selection",
+      "prompt": "Our milk has four facings on Monday and six on Tuesday. What happened?",
+      "options": ["Increased by two", "Decreased by two", "No change"],
+      "correct": 0,
+      "feedbackCorrect": "Correct! Six is two more than four; check approval.",
+      "feedbackIncorrect": "Not quite. Six is two more than four; check approval.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-18",
+      "type": "tap_fill_blank",
+      "prompt": "Compare our actual shelf space with our ____ shelf space.",
+      "choices": ["agreed", "empty", "damaged"],
+      "correct": "agreed",
+      "feedbackCorrect": "Correct! Use the agreed allocation as the reference.",
+      "feedbackIncorrect": "Not quite. Use the agreed allocation as the reference.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-19",
+      "type": "multiple_selection",
+      "prompt": "Which situations should we report?",
+      "options": ["Agreed space reduced", "Another brand moved into our allocation", "Store changed allocation without notice", "Our agreed space is correctly maintained"],
+      "correct": [0, 1, 2],
+      "feedbackCorrect": "Correct! Report changes affecting our agreed space.",
+      "feedbackIncorrect": "Not quite. Report changes affecting our agreed space.",
+      "difficulty": 2
+    },
+    {
+      "id": "SS-20",
+      "type": "single_selection",
+      "prompt": "Our products occupy 60 cm. Our agreed space is 80 cm. How much is missing?",
+      "options": ["10 cm", "20 cm", "40 cm"],
+      "correct": 1,
+      "feedbackCorrect": "Correct! 80 minus 60 equals 20 cm.",
+      "feedbackIncorrect": "Not quite. 80 minus 60 equals 20 cm.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-21",
+      "type": "reorder",
+      "prompt": "Put the response to reduced shelf space in order.",
+      "tiles": ["Compare current with agreed", "Record difference", "Report to correct person", "Follow up"],
+      "correct": [0, 1, 2, 3],
+      "feedbackCorrect": "Correct! Compare, record, report and follow up.",
+      "feedbackIncorrect": "Not quite. Compare, record, report and follow up.",
+      "difficulty": 3
+    },
+    {
+      "id": "SS-22",
+      "type": "single_selection",
+      "prompt": "A competitor occupies our agreed space, but the supervisor is busy. What now?",
+      "options": ["Move competitor products", "Record and follow up with supervisor", "Leave without recording"],
+      "correct": 1,
+      "feedbackCorrect": "Correct! Record the issue and follow up; do not move their products.",
+      "feedbackIncorrect": "Not quite. Record the issue and follow up; do not move their products.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-23",
+      "type": "tap_fill_blank",
+      "prompt": "More facings can make our brand more ____ to shoppers.",
+      "choices": ["visible", "expensive", "difficult"],
+      "correct": "visible",
+      "feedbackCorrect": "Correct! More visible facings can help shoppers notice our products.",
+      "feedbackIncorrect": "Not quite. More visible facings can help shoppers notice our products.",
+      "difficulty": 1
+    },
+    {
+      "id": "SS-24",
+      "type": "multiple_selection",
+      "prompt": "Before asking for more shelf space, what should we check?",
+      "options": ["Current allocation", "Whether we have agreed space", "Whether extra space is approved", "Whether we can move a competitor without asking"],
+      "correct": [0, 1, 2],
+      "feedbackCorrect": "Correct! Check allocation and approval before changes.",
+      "feedbackIncorrect": "Not quite. Check allocation and approval before changes.",
+      "difficulty": 2
+    },
+    {
+      "id": "SS-25",
+      "type": "reorder",
+      "prompt": "Put the response to reduced shelf space in order.",
+      "tiles": ["Compare current with agreed", "Record difference", "Report to correct person", "Follow up"],
+      "correct": [0, 1, 2, 3],
+      "feedbackCorrect": "Correct! Compare, record, report and follow up.",
+      "feedbackIncorrect": "Not quite. Compare, record, report and follow up.",
+      "difficulty": 3
+    }
+  ]
+}

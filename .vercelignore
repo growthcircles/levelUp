@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.pnpm-store/
+.env.local
+.env
+.env.*.local
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.tmp-*
+demo content

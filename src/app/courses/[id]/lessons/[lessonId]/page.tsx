@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+
+import { currentLearner, localDateIn } from "../../../../../lib/auth/session.ts";
+import { loadLessonProgress } from "../../../../../lib/services/learner-lessons.ts";
+import { listLearnerCourses } from "../../../../../lib/services/learner-courses.ts";
+import { serveBurst } from "../../../../../lib/services/lesson.ts";
+import type { ServedQuestion } from "../../../../../lib/services/lesson.ts";
+import { SupabaseLessonRepository } from "../../../../../lib/services/supabase-lesson-repo.ts";
+import type { SessionQuestion } from "../../../../../lib/domain/lesson-session.ts";
+import { learnerHeaderProps } from "../../../../../lib/auth/header-props.ts";
+import { AppHeader } from "../../../../../components/learner/AppHeader.tsx";
+import { BottomNav } from "../../../../../components/learner/BottomNav.tsx";
+import { LessonIntro } from "../../../../../components/learner/LessonIntro.tsx";
+import { ArrowLeftInlineIcon } from "../../../../../components/ui/Icons.tsx";
+
+/**
+ * The lesson detail page: one lesson's questions, worked through one at a time.
+ *
+ * Reached from a lesson row on the lesson overview (/courses/[id]/lessons).
+ * Learners see the lesson name, progress, then answer each question in turn.
+ *
+ * The questions are served by the DailyChallenge service, so they belong to a
+ * real burst and can be graded by the answer API.
+ */
+export default async function CourseLessonPage({
+  params,
+}: {
+  params: Promise<{ id: string; lessonId: string }>;
+}) {
+  const { id, lessonId } = await params;
+  const learner = await currentLearner();
+  if (!learner) redirect("/login");
+
+  const courses = await listLearnerCourses(
+    learner.learnerId,
+    localDateIn(learner.timezone),
+  );
+  const course = courses?.courses.find((c) => c.programmeId === id);
+  if (!course) notFound();
+  const mode = course.mode;
+
+  const progress = await loadLessonProgress(learner.learnerId, id);
+  if (!progress) notFound();
+
+  const lesson = progress.lessons.find((l) => l.id === lessonId);
+  if (!lesson) notFound();
+
+  const repo = new SupabaseLessonRepository();
+  const result = await serveBurst(repo, learner.learnerId, {
+    today: localDateIn(learner.timezone),
+    programmeId: id,
+  });
+
+  if (result.kind !== "served") {
+    return (
+      <>
+        <AppHeader {...learnerHeaderProps(learner, null)} />
+        <main className="shell">
+          <Link className="course-back" href={`/courses/${id}/lessons`}>
+            <ArrowLeftInlineIcon size={15} /> All lessons
+          </Link>
+          <h1 className="lesson-title">{lesson.name}</h1>
+          <p className="muted">
+            {result.kind === "already_completed"
+              ? "Today's DailyChallenge is done. Your questions are waiting tomorrow."
+              : result.reason}
+          </p>
+        </main>
+        <BottomNav current="home" courseId={id} />
+      </>
+    );
+  }
+
+  const burst = result.DailyChallenge;
+  const questions = burst.questions.map(servedToSessionQuestion);
+
+  return (
+    <>
+      <AppHeader {...learnerHeaderProps(learner, null)} />
+      <main className="shell">
+        <Link className="course-back" href={`/courses/${id}/lessons`}>
+          <ArrowLeftInlineIcon size={15} /> All lessons
+        </Link>
+        <h1 className="lesson-title">{lesson.name}</h1>
+        <LessonIntro
+          courseId={id}
+          lesson={lesson}
+          questions={questions}
+          DailyChallengeId={burst.DailyChallengeId}
+          isBaseline={burst.isBaseline}
+          answered={burst.answered}
+          mode={mode}
+        />
+      </main>
+      <BottomNav current="home" courseId={id} />
+    </>
+  );
+}
+
+/**
+ * The DailyChallenge service serves ServedQuestion rows (no answers). Convert
+ * them to the SessionQuestion shape the lesson runner renders.
+ */
+function servedToSessionQuestion(q: ServedQuestion): SessionQuestion {
+  return {
+    id: q.id,
+    stem: q.stem,
+    questionType: q.questionType,
+    body: q.body,
+    options: q.options ?? [],
+    teachFirst: q.teachFirst,
+    cardId: q.cardId,
+    isProbe: q.isProbe,
+  };
+}

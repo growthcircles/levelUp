@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next
+.next/
+out/
+next-env.d.ts
+
+# environment
+.env
+.env.local
+.env.*.local
+!.env.local.example
+
+# typescript
+*.tsbuildinfo
+
+# vercel
+.vercel
+
+# os
+.DS_Store
+Thumbs.db
+.vercel
+.env*

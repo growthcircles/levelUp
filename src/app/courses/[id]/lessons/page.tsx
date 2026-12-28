@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+
+import { currentLearner, localDateIn } from "../../../../lib/auth/session.ts";
+import { loadLessonProgress } from "../../../../lib/services/learner-lessons.ts";
+import { listLearnerCourses } from "../../../../lib/services/learner-courses.ts";
+import { learnerHeaderProps } from "../../../../lib/auth/header-props.ts";
+import { AppHeader } from "../../../../components/learner/AppHeader.tsx";
+import { BottomNav } from "../../../../components/learner/BottomNav.tsx";
+import { LessonProgress } from "../../../../components/learner/LessonProgress.tsx";
+import { ArrowLeftInlineIcon } from "../../../../components/ui/Icons.tsx";
+
+/**
+ * The lesson overview for one course.
+ *
+ * Reached after the pre-course assessment and at the start of each lesson. It
+ * shows the four lessons of the course, highlights the current one, and marks
+ * the finished ones, so the learner sees where they are before starting.
+ */
+export default async function CourseLessonsPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const learner = await currentLearner();
+  if (!learner) redirect("/login");
+
+  const courses = await listLearnerCourses(
+    learner.learnerId,
+    localDateIn(learner.timezone),
+  );
+  const course = courses?.courses.find((c) => c.programmeId === id);
+  if (!course) notFound();
+
+  const progress = await loadLessonProgress(learner.learnerId, id);
+  if (!progress) notFound();
+
+  return (
+    <>
+      <AppHeader {...learnerHeaderProps(learner, null)} />
+      <main className="shell">
+        <Link className="course-back" href="/home">
+          <ArrowLeftInlineIcon size={15} /> All courses
+        </Link>
+        <LessonProgress
+          courseId={id}
+          courseName={progress.courseName}
+          lessons={progress.lessons}
+          mode={course.mode}
+        />
+      </main>
+      <BottomNav current="home" courseId={id} />
+    </>
+  );
+}

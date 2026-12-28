@@ -1,0 +1,20 @@
+
+> levelup-app@0.1.0 dev
+> next dev -p 3100
+
+▲ Next.js 16.3.0 (Turbopack)
+- Local:         http://localhost:3100
+- Network:       http://192.168.1.190:3100
+- Environments: .env.local
+✓ Ready in 1222ms
+✓ Running next.config.ts took 96ms
+- Experiments (use with caution):
+  · optimizePackageImports
+
+ POST /api/auth/login 200 in 1807ms (next.js: 234ms, proxy.ts: 315ms, application-code: 1258ms)
+ GET /api/missions 200 in 2.9s (next.js: 89ms, proxy.ts: 234ms, application-code: 2.5s)
+ POST /api/auth/login 200 in 628ms (next.js: 8ms, proxy.ts: 11ms, application-code: 609ms)
+ GET /api/missions?course=74fe9aae-6ac6-490b-a5ac-b874107410047 200 in 933ms (next.js: 10ms, proxy.ts: 228ms, application-code: 695ms)
+ GET /missions?course=74fe9aae-6ac6-490b-a5ac-b874107410047 200 in 2.3s (next.js: 272ms, proxy.ts: 200ms, application-code: 1781ms)
+ POST /api/auth/login 200 in 751ms (next.js: 10ms, proxy.ts: 11ms, application-code: 730ms)
+ GET /missions 200 in 2.1s (next.js: 12ms, proxy.ts: 227ms, application-code: 1849ms)
