@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { ArrowInlineIcon } from "../../../../components/ui/Icons.tsx";
@@ -27,8 +27,26 @@ export function VideoIntro({
   const [videoEnded, setVideoEnded] = useState(false);
   const source = introVideoSource();
 
+  // A learner who already watched this course's intro unlocks the button at
+  // once: the gate only enforces on the FIRST visit (owner review, Dec 2026 —
+  // going back and being forced to rewatch was rejected).
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(`levelup.intro.${courseId}`) === "1") {
+        setVideoEnded(true);
+      }
+    } catch {
+      // Storage unavailable (private mode etc.): fall back to watching again.
+    }
+  }, [courseId]);
+
   const handleVideoEnded = () => {
     setVideoEnded(true);
+    try {
+      window.localStorage.setItem(`levelup.intro.${courseId}`, "1");
+    } catch {
+      // Ignore: the gate simply re-arms next visit.
+    }
   };
 
   return (

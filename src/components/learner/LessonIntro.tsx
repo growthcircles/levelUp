@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { CourseVideo } from "./CourseVideo.tsx";
 import { LessonView } from "./LessonView.tsx";
@@ -41,6 +41,18 @@ interface LessonIntroProps {
 export function LessonIntro({ courseId, lesson, questions, DailyChallengeId, isBaseline, answered, mode, topics = [] }: LessonIntroProps) {
   const [videoEnded, setVideoEnded] = useState(false);
   const [showQuestions, setShowQuestions] = useState(false);
+  // The topic-video gate only enforces on the FIRST visit: remembering the
+  // completion per lesson (owner review, Dec 2026 — rewatch-on-back rejected).
+  const videoKey = `levelup.topic.${courseId}.${lesson.id}`;
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(videoKey) === "1") {
+        setVideoEnded(true);
+      }
+    } catch {
+      // Storage unavailable: fall back to watching again.
+    }
+  }, [videoKey]);
   const lessonMode: CourseMode = mode ?? "forward";
   // Rewind courses have no videos: the intro text leads straight to the questions.
   const isRewind = lessonMode === "rewind";
@@ -128,7 +140,7 @@ export function LessonIntro({ courseId, lesson, questions, DailyChallengeId, isB
 
         <p className="lesson-intro">{getLessonIntro(lesson.name, lessonMode)}</p>
 
-        {!isRewind && <CourseVideo title={lesson.name} onEnded={() => setVideoEnded(true)} />}
+        {!isRewind && <CourseVideo title={lesson.name} onEnded={() => { setVideoEnded(true); try { window.localStorage.setItem(videoKey, "1"); } catch { /* gate re-arms next visit */ } }} />}
         {(videoEnded || isRewind) ? (
           <button
             type="button"
