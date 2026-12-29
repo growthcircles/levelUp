@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { currentLearner, localDateIn } from "../../../lib/auth/session.ts";
 import { loadLearnerHome } from "../../../lib/services/learner-home.ts";
 import { listLearnerCourses } from "../../../lib/services/learner-courses.ts";
-import { loadActivities } from "../../../lib/services/activities.ts";
+import { hasShowSubmission, hasTrySubmission, loadActivities } from "../../../lib/services/activities.ts";
 import { learnerHeaderProps } from "../../../lib/auth/header-props.ts";
 import { AppHeader } from "../../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../../components/learner/BottomNav.tsx";
@@ -56,6 +56,17 @@ export default async function CoursePage({
   }
 
   const activities = await loadActivities(id);
+
+  // The TRY and the SHOW are steps on the path, not optional side quests
+  // (owner review, Dec 2026): the SHOW stays locked until the TRY is done.
+  const tryActivity = activities.find((a) => a.kind === "try");
+  const showActivity = activities.find((a) => a.kind === "show");
+  const tryDone = tryActivity
+    ? await hasTrySubmission(learner.learnerId, tryActivity.id)
+    : false;
+  const showDone = showActivity
+    ? await hasShowSubmission(learner.learnerId, showActivity.id)
+    : false;
   const place = [home.storeName].filter(Boolean).join(" • ");
 
   return (
@@ -78,24 +89,47 @@ export default async function CoursePage({
 
         <TodayView home={home} courseId={id} now={new Date()} />
 
-        {activities.map((activity) => (
-          <section
-            key={activity.id}
-            className="card card-flat"
-            style={{ padding: "14px 18px", marginTop: 14 }}
-          >
-            <p className="eyebrow">{activity.kind === "try" ? "TRY" : "SHOW"}</p>
-            <h2 style={{ fontSize: "var(--text-base)", marginBottom: 6 }}>
-              {activity.title}
-            </h2>
-            <p className="muted" style={{ marginBottom: 10 }}>
-              {activity.instructions}
-            </p>
-            <Link className="btn btn-secondary" href={`/courses/${id}/${activity.kind}`}>
-              {activity.kind === "try" ? "Start the TRY" : "Start the SHOW"}
-            </Link>
-          </section>
-        ))}
+        {activities.map((activity) => {
+          const isTry = activity.kind === "try";
+          const done = isTry ? tryDone : showDone;
+          const locked = !isTry && !tryDone;
+          return (
+            <section
+              key={activity.id}
+              className="card card-flat"
+              style={{ padding: "14px 18px", marginTop: 14 }}
+            >
+              <p className="eyebrow">
+                {isTry ? "TRY" : "SHOW"} ·{" "}
+                {locked ? "LOCKED" : done ? "COMPLETED" : "REQUIRED"}
+              </p>
+              <h2 style={{ fontSize: "var(--text-base)", marginBottom: 6 }}>
+                {activity.title}
+              </h2>
+              <p className="muted" style={{ marginBottom: 10 }}>
+                {activity.instructions}
+              </p>
+              {locked ? (
+                <p className="muted" style={{ marginBottom: 0 }}>
+                  Complete the TRY first to unlock the SHOW.
+                </p>
+              ) : (
+                <Link
+                  className="btn btn-secondary"
+                  href={`/courses/${id}/${activity.kind}`}
+                >
+                  {done
+                    ? isTry
+                      ? "View the TRY"
+                      : "View the SHOW"
+                    : isTry
+                      ? "Start the TRY"
+                      : "Start the SHOW"}
+                </Link>
+              )}
+            </section>
+          );
+        })}
 
         <section className="card card-flat" style={{ padding: "14px 18px", marginTop: 14 }}>
           <h2 style={{ fontSize: "var(--text-base)", marginBottom: 6 }}>

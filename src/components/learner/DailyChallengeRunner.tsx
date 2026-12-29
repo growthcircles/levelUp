@@ -275,9 +275,9 @@ export function DailyChallengeRunner({
     <main className="shell">
       <Link
         className="course-back"
-        href={courseId ? `/home?course=${courseId}` : "/home"}
+        href={courseId ? `/courses/${courseId}/lessons` : "/home"}
       >
-        <ArrowLeftInlineIcon size={15} /> Back to courses
+        <ArrowLeftInlineIcon size={15} /> Back to lessons
       </Link>
       <header className="lesson-head">
         <p className="eyebrow">
@@ -711,7 +711,11 @@ function DailyChallengeComplete({
     (typeof window !== "undefined"
       ? new URLSearchParams(window.location.search).get("course")
       : null);
-  const homeHref = course ? `/home?course=${course}` : "/home";
+  // The learner came from the lesson, so the way back is the lessons list, not
+  // the course hub. The TRY is the required next step after the day's
+  // questions (owner review, Dec 2026): it unlocks the next topic.
+  const lessonsHref = course ? `/courses/${course}/lessons` : "/home";
+  const tryHref = course ? `/courses/${course}/try` : "/home";
   const missionHref = course ? `/missions?course=${course}` : "/missions";
 
   return (
@@ -748,9 +752,14 @@ function DailyChallengeComplete({
           Go to your mission
         </a>
       ) : (
-        <a className="btn btn-primary" href={homeHref}>
-          Back to courses
-        </a>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <a className="btn btn-primary" href={tryHref}>
+            Continue to the TRY
+          </a>
+          <a className="btn btn-secondary" href={lessonsHref}>
+            Back to lessons
+          </a>
+        </div>
       )}
     </section>
   );

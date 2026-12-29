@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { CourseVideo } from "./CourseVideo.tsx";
@@ -18,6 +19,12 @@ interface TopicRow {
   total: number;
   answered: number;
   completed: boolean;
+  /** A real day's question round has been completed. */
+  questionsDone?: boolean;
+  /** This topic has a TRY activity that must be done to complete the topic. */
+  tryRequired?: boolean;
+  /** The topic's TRY activity has been submitted. */
+  tryDone?: boolean;
 }
 
 interface LessonIntroProps {
@@ -63,6 +70,15 @@ export function LessonIntro({
   // Compute the first topic (either provided or simply the first in the list).
   const firstTopic = topics.find((t) => t.id === firstTopicId) ?? topics[0];
   const topicIntro = firstTopic ? getLessonIntro(firstTopic.name, lessonMode) : undefined;
+
+  // The first topic not yet complete. When its questions are done but its TRY
+  // is not, the TRY is the required next step before the next topic opens
+  // (owner review, Dec 2026).
+  const nextTopic = topics.find((t) => !t.completed);
+  const tryTopic =
+    nextTopic && nextTopic.questionsDone && nextTopic.tryRequired && !nextTopic.tryDone
+      ? nextTopic
+      : null;
 
   // State machine for the three stages:
   //   "lesson"    - lesson landing page (intro + contents + Continue)
@@ -132,8 +148,19 @@ export function LessonIntro({
         {topics.length > 0 ? (
           <ol className="lesson-list">
             {topics.map((topic, index) => {
-              // In forward mode show the first topic as "up next"; in rewind all are reachable.
-              const isOpen = isRewind || index === 0;
+              // Sequential unlock (owner review, Dec 2026): a topic opens only
+              // once every earlier topic is complete, and a topic is only
+              // complete once its questions AND its TRY are done — so the TRY
+              // cannot be skipped on the way to the next topic. In rewind mode
+              // everything is reachable.
+              const isOpen =
+                isRewind || topics.slice(0, index).every((t) => t.completed);
+              const needsTry =
+                isOpen &&
+                !topic.completed &&
+                Boolean(topic.questionsDone) &&
+                Boolean(topic.tryRequired) &&
+                !topic.tryDone;
               const cls = topic.completed
                 ? "lesson-row is-done"
                 : isOpen
@@ -141,9 +168,11 @@ export function LessonIntro({
                   : "lesson-row is-locked";
               const status = topic.completed
                 ? "Completed"
-                : isOpen
-                  ? "Up next"
-                  : "Locked";
+                : !isOpen
+                  ? "Locked"
+                  : needsTry
+                    ? "TRY required"
+                    : "Up next";
               return (
                 <li key={topic.id} className={cls}>
                   <span className="lesson-index" aria-hidden={true}>
@@ -167,6 +196,16 @@ export function LessonIntro({
               );
             })}
           </ol>
+        ) : null}
+
+        {tryTopic ? (
+          <Link
+            href={`/courses/${courseId}/try`}
+            className="btn-gradient"
+            style={{ marginBottom: 10 }}
+          >
+            Start the TRY
+          </Link>
         ) : null}
 
         <button

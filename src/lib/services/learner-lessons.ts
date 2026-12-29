@@ -36,6 +36,12 @@ export interface LessonTopicSummary {
   name: string;
   total: number;
   answered: number;
+  /** A real day's question round (the DailyChallenge) has been completed. */
+  questionsDone: boolean;
+  /** This topic has a TRY activity that must be done to complete the topic. */
+  tryRequired: boolean;
+  /** The topic's TRY activity has been submitted. */
+  tryDone: boolean;
   completed: boolean;
 }
 
@@ -84,15 +90,68 @@ export async function loadLessonTopics(
     else bySub.set(sid, [q.id as string]);
   }
 
+  // The TRY activity of each topic, and whether the learner has done it. The
+  // TRY is part of the path (owner review, Dec 2026): a topic is only complete
+  // once its questions AND its TRY are done, and the next topic stays locked
+  // until then.
+  const { data: tryActivities } = await db
+    .from("activities")
+    .select("id, subtopic_id")
+    .in("subtopic_id", subIds)
+    .eq("kind", "try");
+  const tryBySub = new Map<string, string>();
+  for (const a of tryActivities ?? []) {
+    if (a.subtopic_id) tryBySub.set(a.subtopic_id as string, a.id as string);
+  }
+  const tryDoneIds = new Set<string>();
+  const tryIds = [...new Set(tryBySub.values())];
+  if (tryIds.length > 0) {
+    const { data: submissions } = await db
+      .from("try_submissions")
+      .select("activity_id")
+      .eq("learner_id", learnerId)
+      .in("activity_id", tryIds);
+    for (const s of submissions ?? []) tryDoneIds.add(s.activity_id as string);
+  }
+
+  // Have the day's questions been completed? A completed DailyChallenge for
+  // the programme counts; the pre-course baseline marker sits in year 2000 and
+  // does not.
+  let questionsDone = false;
+  const { data: topicRow } = await db
+    .from("topics")
+    .select("programme_id")
+    .eq("id", topicId)
+    .maybeSingle();
+  const programmeId = (topicRow?.programme_id as string | undefined) ?? null;
+  if (programmeId) {
+    const { data: done } = await db
+      .from("DailyChallenges")
+      .select("id")
+      .eq("learner_id", learnerId)
+      .eq("programme_id", programmeId)
+      .eq("status", "completed")
+      .neq("local_date", "2000-01-01")
+      .limit(1)
+      .maybeSingle();
+    questionsDone = Boolean(done);
+  }
+
   return subs.map((s) => {
     const ids = bySub.get(s.id as string) ?? [];
     const answered = ids.filter((id) => answeredIds.has(id)).length;
+    const tryActivityId = tryBySub.get(s.id as string);
+    const tryRequired = Boolean(tryActivityId);
+    const tryDone = tryActivityId ? tryDoneIds.has(tryActivityId) : false;
     return {
       id: s.id as string,
       name: s.name as string,
       total: ids.length,
       answered,
-      completed: ids.length > 0 && answered >= ids.length,
+      questionsDone,
+      tryRequired,
+      tryDone,
+      completed: ids.length > 0 && questionsDone && (!tryRequired || tryDone),
     };
   });
 }

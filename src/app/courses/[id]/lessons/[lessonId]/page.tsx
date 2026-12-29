@@ -83,9 +83,16 @@ export default async function CourseLessonPage({
           <h1 className="lesson-title">{lesson.name}</h1>
           <p className="muted">
             {result.kind === "already_completed"
-              ? "Today's DailyChallenge is done. Your questions are waiting tomorrow."
+              ? "That's it for today. Nice work! Complete the TRY to unlock the next topic."
               : result.reason}
           </p>
+          {result.kind === "already_completed" ? (
+            <p style={{ marginTop: 14 }}>
+              <Link className="btn-gradient" href={`/courses/${id}/try`}>
+                Continue to the TRY
+              </Link>
+            </p>
+          ) : null}
         </main>
         <BottomNav current="home" courseId={id} />
       </>
