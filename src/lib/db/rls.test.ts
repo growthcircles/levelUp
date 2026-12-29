@@ -44,11 +44,11 @@ before(async () => {
   orgB = b!.id;
 
   const [pA] = await t.sql<{ id: string }>(
-    `insert into programmes (name, DailyChallenge_size, length_days, max_missions, status)
+    `insert into programmes (name, "DailyChallenge_size", length_days, max_missions, status)
      values ('Prog A', 8, 10, 3, 'published') returning id`,
   );
   const [pB] = await t.sql<{ id: string }>(
-    `insert into programmes (name, DailyChallenge_size, length_days, max_missions, status)
+    `insert into programmes (name, "DailyChallenge_size", length_days, max_missions, status)
      values ('Prog B', 8, 10, 3, 'published') returning id`,
   );
   progA = pA!.id;
@@ -261,7 +261,7 @@ describe("rls: an author is limited to granted organisations (3.3.3)", () => {
 
   it("cannot see a private programme from an ungranted organisation (3.3.3)", async () => {
     const [p] = await t.sql<{ id: string }>(
-      `insert into programmes (name, DailyChallenge_size, length_days, max_missions, visibility, owner_org_id)
+      `insert into programmes (name, "DailyChallenge_size", length_days, max_missions, visibility, owner_org_id)
        values ('Private B', 8, 10, 3, 'private', '${orgB}') returning id`,
     );
     const rows = await t.asUser<{ id: string }>(
@@ -368,9 +368,9 @@ describe("rls: the policies are enforced by the database, not the app (3.3.7)", 
 
   it("a learner cannot read another learner's DailyChallenges", async () => {
     await t.sql(
-      `insert into DailyChallenges (learner_id, local_date) values ('${learnerB}', '2026-01-05')`,
+      `insert into "DailyChallenges" (learner_id, local_date) values ('${learnerB}', '2026-01-05')`,
     );
-    const rows = await t.asUser<{ id: string }>(authA, "select id from DailyChallenges");
+    const rows = await t.asUser<{ id: string }>(authA, "select id from \"DailyChallenges\"");
     assert.equal(rows.length, 0);
   });
 
@@ -447,18 +447,18 @@ describe("rls: a learner cannot read another learner's attempts (AC-02)", () => 
     questionId = q!.id;
 
     const [ba] = await t.sql<{ id: string }>(
-      `insert into DailyChallenges (learner_id, local_date) values ('${learnerA}', '2026-01-06')
+      `insert into "DailyChallenges" (learner_id, local_date) values ('${learnerA}', '2026-01-06')
        returning id`,
     );
     const [bb] = await t.sql<{ id: string }>(
-      `insert into DailyChallenges (learner_id, local_date) values ('${learnerB}', '2026-01-06')
+      `insert into "DailyChallenges" (learner_id, local_date) values ('${learnerB}', '2026-01-06')
        returning id`,
     );
     DailyChallengeA = ba!.id;
     DailyChallengeB = bb!.id;
 
     await t.sql(
-      `insert into attempts (learner_id, DailyChallenge_id, question_id, confidence, answered_index, correct)
+      `insert into attempts (learner_id, "DailyChallenge_id", question_id, confidence, answered_index, correct)
        values
          ('${learnerA}', '${DailyChallengeA}', '${questionId}', 'certain', 0, true),
          ('${learnerB}', '${DailyChallengeB}', '${questionId}', 'certain', 0, true)`,

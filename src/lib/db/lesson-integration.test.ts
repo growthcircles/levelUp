@@ -62,9 +62,9 @@ describe("integration: serve a DailyChallenge from real data", () => {
     assert.equal(json.includes("correct_index"), false);
 
     // The row really exists.
-    const rows = await t.sql("select id from DailyChallenges where learner_id = $1", [s.learnerId]);
+    const rows = await t.sql("select id from \"DailyChallenges\" where learner_id = $1", [s.learnerId]);
     assert.equal(rows.length, 1);
-    const items = await t.sql("select question_id from DailyChallenge_items where DailyChallenge_id = $1", [
+    const items = await t.sql("select question_id from \"DailyChallenge_items\" where \"DailyChallenge_id\" = $1", [
       result.DailyChallenge.DailyChallengeId,
     ]);
     assert.equal(items.length, 4);
@@ -108,15 +108,15 @@ describe("integration: serve a DailyChallenge from real data", () => {
     let message = "";
     try {
       await t.sql(
-        `insert into DailyChallenges (learner_id, local_date, programme_id)
+        `insert into \"DailyChallenges\" (learner_id, local_date, programme_id)
          select learner_id, local_date, programme_id
-         from DailyChallenges where learner_id = $1 and local_date = '2026-01-05' limit 1`,
+         from \"DailyChallenges\" where learner_id = $1 and local_date = '2026-01-05' limit 1`,
         [s.learnerId],
       );
     } catch (e) {
       message = (e as Error).message;
     }
-    assert.match(message, /DailyChallenges_unique_per_day/);
+    assert.match(message, /bursts_unique_per_day_programme/);
   });
 });
 
@@ -223,7 +223,7 @@ describe("integration: grading writes the ladder", () => {
     let message = "";
     try {
       await t.sql(
-        `insert into attempts (learner_id, DailyChallenge_id, question_id, confidence, answered_index, correct)
+        `insert into attempts (learner_id, \"DailyChallenge_id\", question_id, confidence, answered_index, correct)
          values ($1, $2, $3, 'certain', 0, true)`,
         [s.learnerId, served.DailyChallenge.DailyChallengeId, q.id],
       );
@@ -340,7 +340,7 @@ describe("integration: the whole DailyChallenge lifecycle", () => {
     await s.repo.completeBurst(served.DailyChallenge.DailyChallengeId, correct * 10, 180_000);
 
     const DailyChallenges = await t.sql<{ status: string; score: number }>(
-      "select status, score from DailyChallenges where id = $1",
+      "select status, score from \"DailyChallenges\" where id = $1",
       [served.DailyChallenge.DailyChallengeId],
     );
     assert.equal(DailyChallenges[0]?.status, "completed");

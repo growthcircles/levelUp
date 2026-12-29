@@ -67,10 +67,13 @@ async function ensureUser(email, password) {
 const questionBankPath = join(APP_ROOT, "scripts", "shelf-space-questions.json");
 const questionBank = JSON.parse(readFileSync(questionBankPath, "utf8"));
 
-function questionToRow(q) {
+function questionToRow(q, isAssessment = false) {
   const row = {
     stem: q.prompt,
     explanation: q.feedbackIncorrect ?? q.feedbackCorrect ?? "Answer as shown in the subtopic lesson.",
+    feedback_correct: q.feedbackCorrect ?? null,
+    feedback_incorrect: q.feedbackIncorrect ?? null,
+    is_assessment: isAssessment,
     difficulty: q.difficulty,
     teach_first: false,
     status: "published",
@@ -109,10 +112,10 @@ function questionToRow(q) {
   return row;
 }
 
-async function insertQuestion(q, programmeId, topicId, subtopicId, sortOrder) {
+async function insertQuestion(q, programmeId, topicId, subtopicId, sortOrder, isAssessment = false) {
   const { data: question, error } = await service
     .from("questions")
-    .insert({ ...questionToRow(q), sort_order: sortOrder, programme_id: programmeId, topic_id: topicId, subtopic_id: subtopicId })
+    .insert({ ...questionToRow(q, isAssessment), sort_order: sortOrder, programme_id: programmeId, topic_id: topicId, subtopic_id: subtopicId })
     .select("id")
     .single();
   if (error) fail("insert question", error);
@@ -284,7 +287,7 @@ if (!programme) {
   // Baseline (5) and practice (25) questions, attached to the first subtopic.
   let sortOrder = 0;
   for (const q of questionBank.baseline) {
-    await insertQuestion(q, programme.id, topicIds[0], subtopicIds[0], sortOrder++);
+    await insertQuestion(q, programme.id, topicIds[0], subtopicIds[0], sortOrder++, true);
   }
   for (const q of questionBank.practice) {
     await insertQuestion(q, programme.id, topicIds[0], subtopicIds[0], sortOrder++);
@@ -299,6 +302,12 @@ if (!programme) {
         "Find our milk or laban in the chiller. Check how much shelf space we should have. Compare this with the space we have now. If we have less space, speak to the floor supervisor and report it. Do not move other brands without permission.",
       kind: "try",
       checklist: null,
+      issueOptions: [
+        "No difference",
+        "Less space than agreed",
+        "Could not check the agreed space",
+        "Other issue",
+      ],
     },
     {
       title: "Show Our Shelf Space",
@@ -322,6 +331,7 @@ if (!programme) {
       title: activity.title,
       instructions: activity.instructions,
       checklist: activity.checklist,
+      issue_options: activity.issueOptions ?? null,
       status: "published",
     });
     if (aError) fail("insert activity", aError);

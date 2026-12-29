@@ -9,6 +9,7 @@ import type { ServedQuestion } from "../../../../../lib/services/lesson.ts";
 import { SupabaseLessonRepository } from "../../../../../lib/services/supabase-lesson-repo.ts";
 import type { SessionQuestion } from "../../../../../lib/domain/lesson-session.ts";
 import { learnerHeaderProps } from "../../../../../lib/auth/header-props.ts";
+import { topicVideoFor } from "../../../../../lib/content/topic-videos.ts";
 import { AppHeader } from "../../../../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../../../../components/learner/BottomNav.tsx";
 import { LessonIntro } from "../../../../../components/learner/LessonIntro.tsx";
@@ -53,9 +54,17 @@ export default async function CourseLessonPage({
   const lesson = progress.lessons.find((l) => l.id === lessonId);
   if (!lesson) notFound();
 
+  // The ordinal of this lesson within the course (1-based), for the header.
+  const lessonIndex = progress.lessons.findIndex((l) => l.id === lessonId);
+  const lessonNumber = lessonIndex >= 0 ? lessonIndex + 1 : 1;
+
   // The lesson's topics, so the intro card can list them like the course
   // intro lists its lessons (owner review, Dec 2026).
   const topics = await loadLessonTopics(learner.learnerId, lesson.id);
+
+  // The first topic to land on after continuing from the lesson intro.
+  const firstTopicId = topics[0]?.id ?? null;
+  const topicVideo = topicVideoFor(topics[0]?.name);
 
   const repo = new SupabaseLessonRepository();
   const result = await serveBurst(repo, learner.learnerId, {
@@ -96,12 +105,15 @@ export default async function CourseLessonPage({
         <LessonIntro
           courseId={id}
           lesson={lesson}
+          lessonNumber={lessonNumber}
+          firstTopicId={firstTopicId}
           questions={questions}
           DailyChallengeId={burst.DailyChallengeId}
           isBaseline={burst.isBaseline}
           answered={burst.answered}
           mode={mode}
           topics={topics}
+          topicVideo={topicVideo}
         />
       </main>
       <BottomNav current="home" courseId={id} />
@@ -123,5 +135,6 @@ function servedToSessionQuestion(q: ServedQuestion): SessionQuestion {
     teachFirst: q.teachFirst,
     cardId: q.cardId,
     isProbe: q.isProbe,
+    isRepeat: q.isRepeat ?? false,
   };
 }

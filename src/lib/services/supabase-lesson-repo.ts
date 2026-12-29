@@ -114,6 +114,7 @@ export class SupabaseLessonRepository implements DailyChallengeRepository {
       .from("questions")
       .select("id, topic_id, programme_id, difficulty, teach_first")
       .eq("status", "published")
+      .eq("is_assessment", false)
       .in("programme_id", programmeIds);
 
     if (error || !questions) return [];
@@ -208,7 +209,7 @@ export class SupabaseLessonRepository implements DailyChallengeRepository {
   async getBurstItems(DailyChallengeId: string): Promise<StoredBurstItem[]> {
     const { data } = await this.db
       .from("DailyChallenge_items")
-      .select("question_id, position, is_probe, option_order, cohort_id")
+      .select("question_id, position, is_probe, is_repeat, option_order, cohort_id")
       .eq("DailyChallenge_id", DailyChallengeId)
       .order("position", { ascending: true });
 
@@ -216,6 +217,7 @@ export class SupabaseLessonRepository implements DailyChallengeRepository {
       questionId: row.question_id as string,
       position: row.position as number,
       isProbe: Boolean(row.is_probe),
+      isRepeat: Boolean(row.is_repeat),
       optionOrder: (row.option_order as number[]) ?? [],
       cohortId: (row.cohort_id as string | null) ?? null,
     }));
@@ -263,6 +265,7 @@ export class SupabaseLessonRepository implements DailyChallengeRepository {
       question_id: item.questionId,
       position: item.position,
       is_probe: item.isProbe,
+      is_repeat: item.isRepeat ?? false,
       option_order: item.optionOrder,
       cohort_id: item.cohortId,
     }));
@@ -290,7 +293,7 @@ export class SupabaseLessonRepository implements DailyChallengeRepository {
   async getQuestionsForGrading(ids: string[]): Promise<QuestionForGrading[]> {
     const { data } = await this.db
       .from("questions")
-      .select("id, question_type, answer, explanation, teachback, body")
+      .select("id, question_type, answer, explanation, feedback_correct, feedback_incorrect, teachback, body")
       .in("id", ids);
 
     return (data ?? []).map((q) => {
@@ -333,6 +336,8 @@ export class SupabaseLessonRepository implements DailyChallengeRepository {
         questionType: qType,
         correctAnswer,
         explanation: q.explanation as string,
+        feedbackCorrect: (q.feedback_correct as string | null) ?? null,
+        feedbackIncorrect: (q.feedback_incorrect as string | null) ?? null,
         teachback: (q.teachback as string | null) ?? null,
         body: (q.body as QuestionBody) ?? { options: [] },
       };
@@ -410,17 +415,28 @@ export class SupabaseLessonRepository implements DailyChallengeRepository {
     return answered;
   }
   async getWrongAnswersByConfidence(learnerId: string): Promise<string[]> {
+    // Only a wrong answer rated "certain" (Very sure) enters the repeat pool
+    // (spec section 4): wrong with A little sure / Not sure never qualifies.
+    // Only the learner's latest attempt on a question counts, so a question
+    // answered correctly later leaves the pool, and a wrong + Very sure repeat
+    // stays eligible for a future round.
     const { data } = await this.db
       .from("attempts")
-      .select("question_id, correct, confidence")
+      .select("question_id, correct, confidence, created_at")
       .eq("learner_id", learnerId)
-      .eq("correct", false)
-      .order("confidence", { ascending: false }); // "certain" > "fairly_sure" > "not_sure"
+      .order("created_at", { ascending: false });
 
-    // The query already orders by confidence descending. We just return the question ids
-    // in that order. The caller will take at most 2 per day, so the rest stay available
-    // for future daily challenges.
-    return (data ?? []).map((row) => row.question_id as string);
+    const seen = new Set<string>();
+    const eligible: string[] = [];
+    for (const row of data ?? []) {
+      const questionId = row.question_id as string;
+      if (seen.has(questionId)) continue; // a later attempt exists; only the latest counts
+      seen.add(questionId);
+      if (row.correct === false && row.confidence === "certain") {
+        eligible.push(questionId);
+      }
+    }
+    return eligible;
   }
 
 

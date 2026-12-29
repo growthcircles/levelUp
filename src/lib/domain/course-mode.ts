@@ -68,6 +68,36 @@ export const LESSON_INTROS_REWIND: Record<string, string> = {
 };
 
 /**
+ * Overviews for each lesson as a whole, shown on the lesson landing page.
+ * These introduce the lesson (not its subtopics) before the subtopic list.
+ */
+export const LESSON_OVERVIEWS: Record<string, string> = {
+  "Managing Our Shelves":
+    "This lesson brings our shelves to life: how our products are arranged, what shoppers see first, and how to keep the shelf ready for them.",
+  "Managing Our Stocks":
+    "This lesson covers how we check, restock, and manage the stock that feeds your shelves.",
+  "Managing Promotions":
+    "This lesson is about making customers stop and buy: what draws attention and how to turn interest into sales.",
+  "Managing Relationships":
+    "This lesson is about working well with store teams: clear communication and relationships that matter.",
+  "Plan the Route":
+    "This lesson covers choosing the best route between customer stops before you set out.",
+  "Loading the Van":
+    "This lesson covers getting the van loaded with what you need before you start.",
+  "Sell on the Spot":
+    "This lesson covers selling to customers on the spot: how to present products and close deals fast.",
+};
+
+/**
+ * Return the overview text for a lesson name, for the lesson landing page.
+ * Falls back to undefined when the lesson has no overview yet.
+ */
+export function getLessonOverview(name: string | undefined): string | undefined {
+  if (!name) return undefined;
+  return LESSON_OVERVIEWS[name];
+}
+
+/**
  * Map a raw cohort mode string to the internal CourseMode.
  * - "standalone" -> "forward"
  * - "reinforcement" -> "rewind"

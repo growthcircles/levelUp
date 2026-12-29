@@ -111,7 +111,7 @@ describe("schema: constraints that encode specification rules", () => {
     await assert.rejects(
       () =>
         t.sql(
-          `insert into programmes (name, DailyChallenge_size, length_days, max_missions, visibility)
+          `insert into programmes (name, "DailyChallenge_size", length_days, max_missions, visibility)
            values ('Bad', 8, 10, 3, 'private')`,
         ),
       /programmes_private_needs_owner/,
@@ -122,10 +122,10 @@ describe("schema: constraints that encode specification rules", () => {
     await assert.rejects(
       () =>
         t.sql(
-          `insert into programmes (name, DailyChallenge_size, length_days, max_missions)
+          `insert into programmes (name, "DailyChallenge_size", length_days, max_missions)
            values ('Bad', 99, 10, 3)`,
         ),
-      /DailyChallenge_size/,
+      /burst_size/,
     );
   });
 
@@ -136,7 +136,7 @@ describe("schema: constraints that encode specification rules", () => {
        values ('Ck Ltd', '2026-01-01', '2027-01-01') returning id`,
     );
     const [prog] = await t.sql<{ id: string }>(
-      `insert into programmes (name, DailyChallenge_size, length_days, max_missions, status)
+      `insert into programmes (name, "DailyChallenge_size", length_days, max_missions, status)
        values ('Ck Prog', 8, 10, 3, 'published') returning id`,
     );
     const [topic] = await t.sql<{ id: string }>(
@@ -152,14 +152,14 @@ describe("schema: constraints that encode specification rules", () => {
        values ('${org!.id}', '+966500000001', 'Test Learner') returning id`,
     );
     const [DailyChallenge] = await t.sql<{ id: string }>(
-      `insert into DailyChallenges (learner_id, local_date) values ('${learner!.id}', '2026-01-05') returning id`,
+      `insert into "DailyChallenges" (learner_id, local_date) values ('${learner!.id}', '2026-01-05') returning id`,
     );
 
     await assert.rejects(
       () =>
         t.sql(
           `insert into attempts
-             (learner_id, DailyChallenge_id, question_id, confidence, answered_index, correct, is_taught_exposure, is_practice)
+             (learner_id, "DailyChallenge_id", question_id, confidence, answered_index, correct, is_taught_exposure, is_practice)
            values ('${learner!.id}', '${DailyChallenge!.id}', '${q!.id}', 'certain', 0, true, true, true)`,
         ),
       /attempts_flags_exclusive/,
@@ -171,13 +171,13 @@ describe("schema: constraints that encode specification rules", () => {
       "select id from learners where mobile_e164 = '+966500000001'",
     );
     const [DailyChallenge] = await t.sql<{ id: string }>(
-      `select id from DailyChallenges where learner_id = '${learner!.id}' limit 1`,
+      `select id from "DailyChallenges" where learner_id = '${learner!.id}' limit 1`,
     );
     const [q] = await t.sql<{ id: string }>("select id from questions limit 1");
 
     const rows = await t.sql<{ id: string }>(
       `insert into attempts
-         (learner_id, DailyChallenge_id, question_id, confidence, answered_index, correct)
+         (learner_id, "DailyChallenge_id", question_id, confidence, answered_index, correct)
        values ('${learner!.id}', '${DailyChallenge!.id}', '${q!.id}', 'certain', 0, true)
        returning id`,
     );
@@ -191,11 +191,11 @@ describe("schema: constraints that encode specification rules", () => {
     await assert.rejects(
       () =>
         t.sql(
-          `insert into DailyChallenges (learner_id, local_date, programme_id)
+          `insert into "DailyChallenges" (learner_id, local_date, programme_id)
            select learner_id, local_date, programme_id
-           from DailyChallenges where learner_id = '${learner!.id}' limit 1`,
+           from "DailyChallenges" where learner_id = '${learner!.id}' limit 1`,
         ),
-      /DailyChallenges_unique_per_day/,
+      /bursts_unique_per_day_programme/,
     );
   });
 

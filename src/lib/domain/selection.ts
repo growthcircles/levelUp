@@ -161,7 +161,7 @@ export function constructBurst(
     for (const c of repeatPool) {
       if (slotsLeft() <= 0 || repeatsTaken >= REPEAT_ALLOWANCE) break;
       if (canTake(c)) {
-        take(c, "due");
+        take(c, "repeat");
         repeatsTaken += 1;
       }
     }
@@ -262,8 +262,16 @@ export function constructBurst(
     opts.DailyChallengeSize >= 8 &&
     distinctTopics < 4;
 
+  // Quick Refresh repeats come after the fresh items on the screen (spec
+  // section 4: six fresh first, then the refresh), so the repeat items move to
+  // the end of the served order.
+  const ordered = [
+    ...chosen.filter((item) => item.slot !== "repeat"),
+    ...chosen.filter((item) => item.slot === "repeat"),
+  ];
+
   return {
-    items: chosen,
+    items: ordered,
     short: slotsLeft() > 0,
     ...(shortReason ? { shortReason } : {}),
     fourTopicRuleFailed,

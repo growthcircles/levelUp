@@ -45,7 +45,7 @@ describe("types: the set is deliberate", () => {
     // Ordering and categorising must be completable by tapping. Drag-only types are
     // handled separately; they always have a single pointer alternative per WCAG 2.2.
     const dragging = QUESTION_TYPES.filter((t) => /drag|drop/i.test(t));
-    assert.deepEqual(dragging, ["fill_blank_drag", "ordering_drag", "matching"]);
+    assert.deepEqual(dragging, ["fill_blank_drag", "ordering_drag"]);
   });
 });
 

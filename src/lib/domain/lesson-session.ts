@@ -39,6 +39,8 @@ export interface SessionQuestion {
   teachFirst: boolean;
   cardId: string | null;
   isProbe: boolean;
+  /** True for a Quick Refresh repeat, so the runner can show the right label. */
+  isRepeat?: boolean;
   /** Card type for teach-first cards. */
   cardType?: "text" | "video";
   /** Video source URL when cardType is "video". */

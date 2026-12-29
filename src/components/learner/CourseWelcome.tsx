@@ -74,7 +74,7 @@ export function CourseWelcome({
       </ol>
 
       <Link className="btn-gradient" href={`/courses/${courseId}/video-intro`}>
-        {isRewind ? "Continue to lessons" : "Watch intro video for this course"}
+        {isRewind ? "Continue to lessons" : "I am ready to begin"}
         <ArrowInlineIcon size={18} />
       </Link>
     </section>

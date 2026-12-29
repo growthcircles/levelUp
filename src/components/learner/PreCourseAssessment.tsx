@@ -5,53 +5,17 @@ import { useState } from "react";
 
 import { ArrowInlineIcon, QuestionIcon, WaveIcon, BadgeCheckIcon } from "../ui/Icons.tsx";
 
-const QUESTIONS = [
-  {
-    stem: "What does share of shelf mean?",
-    options: [
-      "The space our products occupy on the shelf",
-      "How much space they take up",
-      "Where they are stored",
-    ],
-  },
-  {
-    stem: "What should we do when our products are missing from the shelf?",
-    options: [
-      "Check available stock",
-      "Wait until next visit",
-      "Report immediately",
-    ],
-  },
-  {
-    stem: "What does fronting mean?",
-    options: [
-      "Bring products to the front",
-      "Leave them where they are",
-      "Move them behind",
-    ],
-  },
-  {
-    stem: "Which products should shoppers pick first?",
-    options: [
-      "Products with earlier expiry dates",
-      "Products with later expiry dates",
-      "Any order",
-    ],
-  },
-  {
-    stem: "What should we do if a shelf price is incorrect?",
-    options: [
-      "Report it to the store supervisor",
-      "Ignore it",
-      "Change the label yourself",
-    ],
-  },
-];
+/** One assessment question, as served from the question bank (no answer attached). */
+export interface AssessmentQuestion {
+  id: string;
+  stem: string;
+  options: string[];
+}
 
 const CONFIDENCE_OPTIONS = [
+  { value: "certain", label: "Very sure", hint: "I know this", icon: BadgeCheckIcon },
+  { value: "fairly_sure", label: "A little sure", hint: "I think so", icon: WaveIcon },
   { value: "not_sure", label: "Not sure", hint: "I am guessing", icon: QuestionIcon },
-  { value: "fairly_sure", label: "Fairly sure", hint: "I think so", icon: WaveIcon },
-  { value: "certain", label: "Certain", hint: "I know this", icon: BadgeCheckIcon },
 ];
 
 /**
@@ -62,12 +26,74 @@ const CONFIDENCE_OPTIONS = [
  * during the assessment: it measures the learner's starting point only.
  * After the last question the learner has unlocked the first lesson.
  */
-export function PreCourseAssessment({ courseId, mode }: { courseId: string; mode?: "forward" | "rewind" }) {
+export function PreCourseAssessment({
+  courseId,
+  mode,
+  firstLessonId,
+  questions,
+}: {
+  courseId: string;
+  mode?: "forward" | "rewind";
+  firstLessonId?: string | null;
+  questions: AssessmentQuestion[];
+}) {
   const isRewind = mode === "rewind";
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [waitingForConfidence, setWaitingForConfidence] = useState(false);
+  const [answers, setAnswers] = useState<
+    Array<{ questionId: string; selectedIndex: number; confidence: string }>
+  >([]);
   const [finished, setFinished] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  /** Save the assessment (graded server side), mark the course started, then finish. */
+  const finishAssessment = async (
+    collected: Array<{ questionId: string; selectedIndex: number; confidence: string }>,
+  ) => {
+    setSaving(true);
+    try {
+      await fetch("/api/assessments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          programmeId: courseId,
+          phase: "pre",
+          answers: collected,
+        }),
+      });
+      const res = await fetch(`/api/courses/${courseId}/complete-pre-course`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!res.ok) {
+        console.error("complete-pre-course responded", res.status);
+      }
+    } catch (error) {
+      console.error("complete-pre-course failed", error);
+    } finally {
+      setSaving(false);
+      setFinished(true);
+    }
+  };
+
+  const advance = (confidence: string) => {
+    if (selectedIndex === null) return;
+    const question = questions[questionIndex];
+    if (!question) return;
+    const nextAnswers = [
+      ...answers,
+      { questionId: question.id, selectedIndex, confidence },
+    ];
+    setAnswers(nextAnswers);
+    if (questionIndex + 1 >= questions.length) {
+      void finishAssessment(nextAnswers);
+      return;
+    }
+    setQuestionIndex(questionIndex + 1);
+    setSelectedIndex(null);
+    setWaitingForConfidence(false);
+  };
 
   if (finished) {
     return (
@@ -82,7 +108,10 @@ export function PreCourseAssessment({ courseId, mode }: { courseId: string; mode
             ? "Your refresher check is done. It does not affect points or your streak."
             : "Your starting check is done. It does not affect points or your streak."}
         </p>
-        <Link href={`/courses/${courseId}/lessons`} className="btn-gradient">
+        <Link
+          href={firstLessonId ? `/courses/${courseId}/lessons/${firstLessonId}` : `/courses/${courseId}/lessons`}
+          className="btn-gradient"
+        >
           Start the first lesson
           <ArrowInlineIcon size={18} />
         </Link>
@@ -90,7 +119,24 @@ export function PreCourseAssessment({ courseId, mode }: { courseId: string; mode
     );
   }
 
-  const question = QUESTIONS[questionIndex];
+  if (questions.length === 0) {
+    return (
+      <main className="shell">
+        <p className="eyebrow">{isRewind ? "Refresher check" : "Pre-course assessment"}</p>
+        <h1>No assessment for this course</h1>
+        <p className="muted">There are no assessment questions yet.</p>
+        <Link
+          href={firstLessonId ? `/courses/${courseId}/lessons/${firstLessonId}` : `/courses/${courseId}/lessons`}
+          className="btn-gradient"
+        >
+          Start the first lesson
+          <ArrowInlineIcon size={18} />
+        </Link>
+      </main>
+    );
+  }
+
+  const question = questions[questionIndex];
   if (!question) {
     return (
       <main className="shell">
@@ -98,17 +144,6 @@ export function PreCourseAssessment({ courseId, mode }: { courseId: string; mode
       </main>
     );
   }
-
-  /** Move on to the next question, or finish the assessment on the last one. */
-  const advance = () => {
-    if (questionIndex + 1 >= QUESTIONS.length) {
-      setFinished(true);
-      return;
-    }
-    setQuestionIndex(questionIndex + 1);
-    setSelectedIndex(null);
-    setWaitingForConfidence(false);
-  };
 
   return (
     <main className="shell">
@@ -121,7 +156,7 @@ export function PreCourseAssessment({ courseId, mode }: { courseId: string; mode
             : "This is a pre-course check of your starting point. No scores are recorded and the results will not count towards your points, streak, or leaderboard."}
         </p>
         <p className="muted">
-          Question {questionIndex + 1} of {QUESTIONS.length}
+          Question {questionIndex + 1} of {questions.length}
         </p>
         <h3 style={{ fontSize: "var(--text-xl)", marginBottom: 16 }}>{question.stem}</h3>
         <div role="group" aria-label="Answers">
@@ -136,7 +171,7 @@ export function PreCourseAssessment({ courseId, mode }: { courseId: string; mode
                   setSelectedIndex(index);
                   setWaitingForConfidence(true);
                 }}
-                disabled={waitingForConfidence}
+                disabled={waitingForConfidence || saving}
                 aria-pressed={chosen}
               >
                 <span className="opt-letter" aria-hidden="true">
@@ -158,7 +193,8 @@ export function PreCourseAssessment({ courseId, mode }: { courseId: string; mode
                     key={c.value}
                     type="button"
                     className={`conf-card conf-${c.value}`}
-                    onClick={advance}
+                    onClick={() => advance(c.value)}
+                    disabled={saving}
                   >
                     <span className="conf-icon">
                       <Icon size={26} />

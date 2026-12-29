@@ -51,6 +51,10 @@ export interface QuestionForGrading {
   /** Type-specific correct answer (index, indices, values, order, bucketByItem). */
   correctAnswer: QuestionAnswer;
   explanation: string;
+  /** Feedback shown when the answer is right (falls back to explanation). */
+  feedbackCorrect?: string | null;
+  /** Feedback shown when the answer is wrong (falls back to explanation). */
+  feedbackIncorrect?: string | null;
   teachback: string | null;
   /** Type-specific body for rendering the correct answer text. */
   body: QuestionBody;
@@ -71,6 +75,8 @@ export interface StoredBurstItem {
   questionId: string;
   position: number;
   isProbe: boolean;
+  /** True for a Quick Refresh repeat (wrong + Very sure in the previous round). */
+  isRepeat?: boolean;
   /** Canonical option indices in the presented order (5.3.13). */
   optionOrder: number[];
   cohortId: string | null;

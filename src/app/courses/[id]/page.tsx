@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { currentLearner, localDateIn } from "../../../lib/auth/session.ts";
 import { loadLearnerHome } from "../../../lib/services/learner-home.ts";
 import { listLearnerCourses } from "../../../lib/services/learner-courses.ts";
+import { loadActivities } from "../../../lib/services/activities.ts";
 import { learnerHeaderProps } from "../../../lib/auth/header-props.ts";
 import { AppHeader } from "../../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../../components/learner/BottomNav.tsx";
@@ -54,6 +55,7 @@ export default async function CoursePage({
     redirect(`/courses/${id}/welcome`);
   }
 
+  const activities = await loadActivities(id);
   const place = [home.storeName].filter(Boolean).join(" • ");
 
   return (
@@ -75,6 +77,37 @@ export default async function CoursePage({
         </h1>
 
         <TodayView home={home} courseId={id} now={new Date()} />
+
+        {activities.map((activity) => (
+          <section
+            key={activity.id}
+            className="card card-flat"
+            style={{ padding: "14px 18px", marginTop: 14 }}
+          >
+            <p className="eyebrow">{activity.kind === "try" ? "TRY" : "SHOW"}</p>
+            <h2 style={{ fontSize: "var(--text-base)", marginBottom: 6 }}>
+              {activity.title}
+            </h2>
+            <p className="muted" style={{ marginBottom: 10 }}>
+              {activity.instructions}
+            </p>
+            <Link className="btn btn-secondary" href={`/courses/${id}/${activity.kind}`}>
+              {activity.kind === "try" ? "Start the TRY" : "Start the SHOW"}
+            </Link>
+          </section>
+        ))}
+
+        <section className="card card-flat" style={{ padding: "14px 18px", marginTop: 14 }}>
+          <h2 style={{ fontSize: "var(--text-base)", marginBottom: 6 }}>
+            Post-course assessment
+          </h2>
+          <p className="muted" style={{ marginBottom: 10 }}>
+            Five quick questions to see what you remember after the lesson.
+          </p>
+          <Link className="btn btn-secondary" href={`/courses/${id}/post-assessment`}>
+            Start the post-course assessment
+          </Link>
+        </section>
       </main>
       <BottomNav current="home" courseId={id} />
     </>

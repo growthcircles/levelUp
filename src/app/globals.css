@@ -506,6 +506,13 @@ strong {
   color: var(--ink);
 }
 
+.video-title {
+  font-size: var(--text-lg);
+  margin-bottom: 8px;
+  color: var(--navy);
+  font-weight: 700;
+}
+
 .fine-print {
   font-size: 12px;
   line-height: 1.45;
@@ -1791,10 +1798,11 @@ body {
 }
 
 /* "Rewatch intro video" link shown to returning learners in place of the
-   video player. */
+   video player. Right-aligned so it sits clear of the location line text. */
 .rewatch-link {
-  display: inline-block;
+  display: block;
   margin: 2px 0 14px;
+  text-align: right;
   font-size: var(--text-sm);
   font-weight: 650;
   color: var(--teal-deep);

@@ -2,6 +2,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { currentLearner, localDateIn } from "../../../../lib/auth/session.ts";
 import { listLearnerCourses } from "../../../../lib/services/learner-courses.ts";
+import { loadLessonProgress } from "../../../../lib/services/learner-lessons.ts";
+import { loadAssessmentQuestions } from "../../../../lib/services/assessments.ts";
 import { learnerHeaderProps } from "../../../../lib/auth/header-props.ts";
 import { AppHeader } from "../../../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../../../components/learner/BottomNav.tsx";
@@ -31,11 +33,20 @@ export default async function PreCoursePage({
   // programme.
   if (!course) notFound();
 
+  const progress = await loadLessonProgress(learner.learnerId, id);
+  const firstLessonId = progress?.lessons?.[0]?.id ?? null;
+  const questions = await loadAssessmentQuestions(id);
+
   return (
     <>
       <AppHeader {...learnerHeaderProps(learner, null)} />
       <main className="shell">
-        <PreCourseAssessment courseId={id} mode={course.mode} />
+        <PreCourseAssessment
+          courseId={id}
+          mode={course.mode}
+          firstLessonId={firstLessonId}
+          questions={questions}
+        />
       </main>
       <BottomNav current="home" courseId={id} />
     </>

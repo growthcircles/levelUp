@@ -56,7 +56,7 @@ export interface DailyChallengeCandidate {
 export interface DailyChallengePlanItem {
   questionId: string;
   /** Why this item was chosen. Determines points, accuracy and retention rules. */
-  slot: "due" | "new" | "probe" | "practice";
+  slot: "due" | "new" | "probe" | "practice" | "repeat";
   topicId: string;
 }
 

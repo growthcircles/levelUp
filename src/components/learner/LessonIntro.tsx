@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { CourseVideo } from "./CourseVideo.tsx";
 import { LessonView } from "./LessonView.tsx";
-import { getLessonIntro } from "../../lib/domain/course-mode.ts";
+import { getLessonIntro, getLessonOverview } from "../../lib/domain/course-mode.ts";
 import type { CourseMode } from "../../lib/domain/course-mode.ts";
 import type { LessonSummary } from "../../lib/services/learner-lessons.ts";
 import type { SessionQuestion } from "../../lib/domain/lesson-session.ts";
@@ -23,6 +23,10 @@ interface TopicRow {
 interface LessonIntroProps {
   courseId: string;
   lesson: LessonSummary;
+  /** The lesson's ordinal within the course, shown as "Lesson 1 — …". */
+  lessonNumber?: number;
+  /** Id of the first topic to land on after continuing from the lesson intro. */
+  firstTopicId?: string | null;
   questions: SessionQuestion[];
   DailyChallengeId: string;
   isBaseline: boolean;
@@ -31,6 +35,8 @@ interface LessonIntroProps {
   mode?: CourseMode;
   /** The lesson's topics, listed like the course intro lists its lessons. */
   topics?: TopicRow[];
+  /** Per-topic video slot for the first topic (real clip, placeholder or pending). */
+  topicVideo?: { kind: "file"; src: string; poster: string } | { kind: "pending" } | null;
 }
 
 /**
@@ -38,35 +44,63 @@ interface LessonIntroProps {
  * lesson title, description, how the lesson works, its topics with status,
  * then the topic video and the gated button into the questions.
  */
-export function LessonIntro({ courseId, lesson, questions, DailyChallengeId, isBaseline, answered, mode, topics = [] }: LessonIntroProps) {
-  const [videoEnded, setVideoEnded] = useState(false);
-  const [showQuestions, setShowQuestions] = useState(false);
-  // The topic-video gate only enforces on the FIRST visit: remembering the
-  // completion per lesson (owner review, Dec 2026 — rewatch-on-back rejected).
-  const videoKey = `levelup.topic.${courseId}.${lesson.id}`;
+export function LessonIntro({
+  courseId,
+  lesson,
+  lessonNumber,
+  firstTopicId,
+  questions,
+  DailyChallengeId,
+  isBaseline,
+  answered,
+  mode,
+  topics = [],
+  topicVideo,
+}: LessonIntroProps) {
+  const lessonMode: CourseMode = mode ?? "forward";
+  const isRewind = lessonMode === "rewind";
+
+  // Compute the first topic (either provided or simply the first in the list).
+  const firstTopic = topics.find((t) => t.id === firstTopicId) ?? topics[0];
+  const topicIntro = firstTopic ? getLessonIntro(firstTopic.name, lessonMode) : undefined;
+
+  // State machine for the three stages:
+  //   "lesson"    - lesson landing page (intro + contents + Continue)
+  //   "topic"     - first topic landing page (paragraph + video + Continue)
+  //   "questions" - the question-answering view
+  const [stage, setStage] = useState<"lesson" | "topic" | "questions">("lesson");
+
+  // Video-gate state for the topic stage.
+  const [videoWatched, setVideoWatched] = useState(false);
+  const topicVideoKey = `levelup.topic.first.${courseId}.${lesson.id}`;
+
+  // Restore video-watched status from a prior visit, if any.
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(videoKey) === "1") {
-        setVideoEnded(true);
-      }
-    } catch {
-      // Storage unavailable: fall back to watching again.
-    }
-  }, [videoKey]);
-  const lessonMode: CourseMode = mode ?? "forward";
-  // Rewind courses have no videos: the intro text leads straight to the questions.
-  const isRewind = lessonMode === "rewind";
-  // Forward mode unlocks topics in order; the first unfinished one is "up next".
-  const firstOpenIndex = topics.findIndex((t) => !t.completed);
+      const watched = window.localStorage.getItem(topicVideoKey) === "1";
+      if (watched) setVideoWatched(true);
+    } catch {}
+  }, [topicVideoKey]);
 
-  if (!showQuestions) {
+  // Mark the video as watched when the <CourseVideo> onEnded fires.
+  const handleVideoEnd = () => {
+    setVideoWatched(true);
+    try {
+      window.localStorage.setItem(topicVideoKey, "1");
+    } catch {}
+  };
+
+  if (stage === "lesson") {
     return (
       <section className="card welcome-card">
-        <h1 className="welcome-title">{lesson.name}</h1>
+        <h1 className="welcome-title">
+          {lessonNumber ? `Lesson ${lessonNumber} — ${lesson.name}` : lesson.name}
+        </h1>
         <p className="lede">
-          {isRewind
-            ? "You've already covered this material in training. Work through the topics below to refresh it."
-            : "This lesson runs over a week. Work through its topics below — one at a time, in order."}
+          {getLessonOverview(lesson.name) ??
+            (isRewind
+              ? "You've already covered this material in training. Work through the topics below to refresh it."
+              : "This lesson runs over a week. Work through its topics below — one at a time, in order.")}
         </p>
 
         {/* The four components every lesson runs through, in plain words
@@ -95,11 +129,11 @@ export function LessonIntro({ courseId, lesson, questions, DailyChallengeId, isB
             </li>
           </ul>
         </section>
-
         {topics.length > 0 ? (
           <ol className="lesson-list">
             {topics.map((topic, index) => {
-              const isOpen = isRewind || index === (firstOpenIndex === -1 ? topics.length - 1 : firstOpenIndex);
+              // In forward mode show the first topic as "up next"; in rewind all are reachable.
+              const isOpen = isRewind || index === 0;
               const cls = topic.completed
                 ? "lesson-row is-done"
                 : isOpen
@@ -112,7 +146,7 @@ export function LessonIntro({ courseId, lesson, questions, DailyChallengeId, isB
                   : "Locked";
               return (
                 <li key={topic.id} className={cls}>
-                  <span className="lesson-index" aria-hidden="true">
+                  <span className="lesson-index" aria-hidden={true}>
                     {topic.completed ? <TickIcon size={17} /> : index + 1}
                   </span>
                   <span className="lesson-body">
@@ -128,31 +162,60 @@ export function LessonIntro({ courseId, lesson, questions, DailyChallengeId, isB
                       topic.completed || isOpen
                         ? "lesson-status"
                         : "lesson-status is-pending"
-                    }
-                  >
-                    {status}
-                  </span>
+                    }>{status}</span>
                 </li>
               );
             })}
           </ol>
         ) : null}
 
-        <p className="lesson-intro">{getLessonIntro(lesson.name, lessonMode)}</p>
-
-        {!isRewind && <CourseVideo title={lesson.name} onEnded={() => { setVideoEnded(true); try { window.localStorage.setItem(videoKey, "1"); } catch { /* gate re-arms next visit */ } }} />}
-        {(videoEnded || isRewind) ? (
-          <button
-            type="button"
-            className="btn-gradient"
-            onClick={() => setShowQuestions(true)}
-          >
-            {isRewind ? "Start questions" : "Continue"}
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className="btn-gradient"
+          onClick={() => setStage("topic")}
+        >
+          Continue
+        </button>
       </section>
     );
   }
 
-  return <LessonView courseId={courseId} lesson={lesson} questions={questions} DailyChallengeId={DailyChallengeId} isBaseline={isBaseline} answered={answered} />;
+  if (stage === "topic") {
+    return (
+      <section className="card welcome-card">
+        <h1 className="welcome-title">{firstTopic?.name ?? lesson.name}</h1>
+        <p className="lede">{topicIntro ?? ""}</p>
+
+        {!isRewind && (
+          <CourseVideo
+            title={firstTopic?.name ?? lesson.name}
+            onEnded={handleVideoEnd}
+            source={topicVideo ?? undefined}
+          />
+        )}
+        {!isRewind && !videoWatched ? (
+          <p className="muted">Watch the video, then continue — or continue now.</p>
+        ) : null}
+        <button
+          type="button"
+          className="btn-gradient"
+          onClick={() => setStage("questions")}
+        >
+          {isRewind ? "Start questions" : "Continue"}
+        </button>
+      </section>
+    );
+  }
+
+  // stage === "questions"
+  return (
+    <LessonView
+      courseId={courseId}
+      lesson={lesson}
+      questions={questions}
+      DailyChallengeId={DailyChallengeId}
+      isBaseline={isBaseline}
+      answered={answered}
+    />
+  );
 }

@@ -61,6 +61,7 @@ export async function loadLessonTopics(
     .from("questions")
     .select("id, subtopic_id")
     .eq("topic_id", topicId)
+    .eq("is_assessment", false)
     .in("subtopic_id", subIds);
 
   const questionIds = (questions ?? []).map((q) => q.id as string);
@@ -126,7 +127,11 @@ export async function loadLessonProgress(
       .select("id, name, sort_order")
       .eq("programme_id", programmeId)
       .order("sort_order", { ascending: true }),
-    db.from("questions").select("id, topic_id").eq("programme_id", programmeId),
+    db
+      .from("questions")
+      .select("id, topic_id")
+      .eq("programme_id", programmeId)
+      .eq("is_assessment", false),
   ]);
 
   const questionIds = (questions ?? []).map((q) => q.id as string);

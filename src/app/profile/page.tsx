@@ -7,6 +7,7 @@ import { loadLearnerHome } from "../../lib/services/learner-home.ts";
 import { AppHeader } from "../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../components/learner/BottomNav.tsx";
 import { SignOutButton } from "../../components/learner/SignOutButton.tsx";
+import { DemoResetProfile } from "../../components/learner/DemoResetProfile.tsx";
 import { ProfilePhoto } from "../../components/learner/ProfilePhoto.tsx";
 import { SignOutIcon } from "../../components/ui/Icons.tsx";
 import { createServiceClient } from "../../lib/supabase/service.ts";
@@ -84,6 +85,8 @@ export default async function ProfilePage() {
             Open the app guide
           </Link>
         </section>
+
+        <DemoResetProfile />
 
         <section className="card card-flat">
           <div className="card-head-icon">

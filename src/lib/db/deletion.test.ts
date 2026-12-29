@@ -37,7 +37,7 @@ before(async () => {
   orgId = org!.id;
 
   const [prog] = await t.sql<{ id: string }>(
-    `insert into programmes (name, DailyChallenge_size, length_days, max_missions, status)
+    `insert into programmes (name, "DailyChallenge_size", length_days, max_missions, status)
      values ('Deletion Prog', 8, 10, 3, 'published') returning id`,
   );
   programmeId = prog!.id;
@@ -98,13 +98,13 @@ before(async () => {
      values ('${cohortId}', '${programmeId}', '${learnerId}')`,
   );
   const [DailyChallenge] = await t.sql<{ id: string }>(
-    `insert into DailyChallenges (learner_id, local_date) values ('${learnerId}', '2026-01-06') returning id`,
+    `insert into "DailyChallenges" (learner_id, local_date) values ('${learnerId}', '2026-01-06') returning id`,
   );
   const [question] = await t.sql<{ id: string }>(
     `select id from questions limit 1`,
   );
   await t.sql(
-    `insert into attempts (learner_id, DailyChallenge_id, question_id, confidence, answered_index, correct)
+    `insert into attempts (learner_id, "DailyChallenge_id", question_id, confidence, answered_index, correct)
      values ('${learnerId}', '${DailyChallenge!.id}', '${question!.id}', 'certain', 0, true)`,
   );
   await t.sql(
@@ -147,7 +147,7 @@ describe("deletion: the learner and their history are removed (4.5.1, AC-44)", (
   it("cascades to every table that belonged to the learner", async () => {
     const tables = [
       "enrolments",
-      "DailyChallenges",
+      '"DailyChallenges"',
       "attempts",
       "points_ledger",
       "mission_submissions",

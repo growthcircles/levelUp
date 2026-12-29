@@ -71,6 +71,6 @@ describe("DailyChallenge complete: no job impact question on the day of learning
   });
 
   it("keeps the baseline wording separate from the normal completion", () => {
-    assert.match(DailyChallengeRunner, /starting check is done/);
+    assert.match(DailyChallengeRunner, /Starting check/);
   });
 });

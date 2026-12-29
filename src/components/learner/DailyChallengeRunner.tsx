@@ -58,9 +58,9 @@ const CONFIDENCE_LABELS: Array<{
   hint: string;
   icon: (p: { size?: number }) => React.ReactElement;
 }> = [
+  { value: "certain", label: "Very sure", hint: "I know this", icon: BadgeCheckIcon },
+  { value: "fairly_sure", label: "A little sure", hint: "I think so", icon: WaveIcon },
   { value: "not_sure", label: "Not sure", hint: "I am guessing", icon: QuestionIcon },
-  { value: "fairly_sure", label: "Fairly sure", hint: "I think so", icon: WaveIcon },
-  { value: "certain", label: "Certain", hint: "I know this", icon: BadgeCheckIcon },
 ];
 
 /** One instruction line per question type, so the learner knows how to answer. */
@@ -277,7 +277,7 @@ export function DailyChallengeRunner({
       </Link>
       <header className="lesson-head">
         <p className="eyebrow">
-          {state.isBaseline ? "Starting check" : "Today's DailyChallenge"}
+          {state.isBaseline ? "Starting check" : q?.isRepeat ? "Quick Refresh" : "Today's Learning"}
           {` \u00b7 ${Math.min(done + 1, total)} of ${total}`}
         </p>
         <div className="seg-track" aria-hidden="true">

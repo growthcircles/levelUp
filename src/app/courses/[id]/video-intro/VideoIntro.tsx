@@ -56,6 +56,10 @@ export function VideoIntro({
         are wearing earphones.
       </p>
 
+      <h2 className="video-title italic">
+        Before you begin this course, watch this video which will give you an overview of the course
+      </h2>
+
       {/* Rewind courses have no video: skip the intro clip entirely. */}
       {!isRewind && (
       <div className="video-frame">
@@ -84,16 +88,10 @@ export function VideoIntro({
       )}
 
       <Link
-        className={videoEnded || isRewind ? "btn-gradient" : "btn-gradient btn-disabled"}
+        className="btn-gradient"
         href={isRewind ? `/courses/${courseId}/lessons` : `/courses/${courseId}/pre-course`}
-        aria-disabled={!videoEnded && !isRewind}
-        onClick={(e) => {
-          if (!videoEnded && !isRewind) {
-            e.preventDefault();
-          }
-        }}
       >
-        {isRewind ? "Continue to lessons" : "Begin pre course assessment"}
+        {isRewind ? "Continue to lessons" : "Continue"}
         <ArrowInlineIcon size={18} />
       </Link>
 
@@ -101,8 +99,9 @@ export function VideoIntro({
         {isRewind
           ? "This course has no video. Continue to the lessons."
           : videoEnded
-          ? "Video complete. You can now begin the pre-course assessment."
-          : "Watch the full video to unlock the assessment."}
+          ? "Video complete. You can now continue to the pre-course assessment."
+          : "Watch the video, then continue — or continue now."
+        }
       </p>
     </section>
   );

@@ -69,7 +69,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
       const rows = await t.sql<Record<string, unknown>>(
         `select e.id as enrolment_id, e.cohort_id, e.programme_id, e.calendar_days,
                 c.mode, c.window_start, c.window_end,
-                p.interval_profile, p.probe_gap_days, p.DailyChallenge_size
+                p.interval_profile, p.probe_gap_days, p."DailyChallenge_size"
          from enrolments e
          join cohorts c on c.id = e.cohort_id
          join programmes p on p.id = e.programme_id
@@ -98,6 +98,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
          where e.learner_id = $1
            and e.id = any($2::uuid[])
            and q.status = 'published'
+           and q.is_assessment = false
            and e.status in ('active','paused')`,
         [learnerId, enrolmentIds],
       );
@@ -148,13 +149,13 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
       const rows = programmeId
         ? await t.sql<Record<string, unknown>>(
             `select id, learner_id, local_date, programme_id, is_baseline, status, cohort_ids
-             from DailyChallenges
+             from "DailyChallenges"
              where learner_id = $1 and local_date = $2 and programme_id = $3`,
             [learnerId, asDbDate(localDate), programmeId],
           )
         : await t.sql<Record<string, unknown>>(
             `select id, learner_id, local_date, programme_id, is_baseline, status, cohort_ids
-             from DailyChallenges where learner_id = $1 and local_date = $2`,
+             from "DailyChallenges" where learner_id = $1 and local_date = $2`,
             [learnerId, asDbDate(localDate)],
           );
       const row = rows[0];
@@ -173,7 +174,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
     async findBurstById(DailyChallengeId) {
       const rows = await t.sql<Record<string, unknown>>(
         `select id, learner_id, local_date, programme_id, is_baseline, status, cohort_ids
-         from DailyChallenges where id = $1`,
+         from "DailyChallenges" where id = $1`,
         [DailyChallengeId],
       );
       const row = rows[0];
@@ -191,14 +192,15 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
 
     async getBurstItems(DailyChallengeId) {
       const rows = await t.sql<Record<string, unknown>>(
-        `select question_id, position, is_probe, option_order, cohort_id
-         from DailyChallenge_items where DailyChallenge_id = $1 order by position`,
+        `select question_id, position, is_probe, is_repeat, option_order, cohort_id
+         from "DailyChallenge_items" where "DailyChallenge_id" = $1 order by position`,
         [DailyChallengeId],
       );
       return rows.map((r) => ({
         questionId: r.question_id as string,
         position: r.position as number,
         isProbe: Boolean(r.is_probe),
+        isRepeat: Boolean(r.is_repeat),
         optionOrder: (r.option_order as number[]) ?? [],
         cohortId: (r.cohort_id as string | null) ?? null,
       })) satisfies StoredBurstItem[];
@@ -206,7 +208,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
 
     async createBurst(args) {
       const rows = await t.sql<Record<string, unknown>>(
-        `insert into DailyChallenges (learner_id, local_date, programme_id, is_baseline, cohort_ids, status)
+        `insert into "DailyChallenges" (learner_id, local_date, programme_id, is_baseline, cohort_ids, status)
          values ($1, $2, $3, $4, $5::uuid[], 'open')
          returning id, learner_id, local_date, programme_id, is_baseline, status, cohort_ids`,
         [
@@ -232,13 +234,14 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
     async saveItems(DailyChallengeId, items) {
       for (const item of items) {
         await t.sql(
-          `insert into DailyChallenge_items (DailyChallenge_id, question_id, position, is_probe, option_order, cohort_id)
-           values ($1, $2, $3, $4, $5::int[], $6)`,
+          `insert into "DailyChallenge_items" ("DailyChallenge_id", question_id, position, is_probe, is_repeat, option_order, cohort_id)
+           values ($1, $2, $3, $4, $5, $6::int[], $7)`,
           [
             DailyChallengeId,
             item.questionId,
             item.position,
             item.isProbe,
+            item.isRepeat ?? false,
             item.optionOrder,
             item.cohortId,
           ],
@@ -265,7 +268,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
 
     async getQuestionsForGrading(ids) {
       const rows = await t.sql<Record<string, unknown>>(
-        `select id, question_type, answer, correct_index, explanation, teachback, body
+        `select id, question_type, answer, correct_index, explanation, feedback_correct, feedback_incorrect, teachback, body
          from questions where id = any($1::uuid[])`,
         [ids],
       );
@@ -276,6 +279,8 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
           questionType,
           correctAnswer: correctAnswerFor(questionType, q),
           explanation: (q.explanation as string) ?? "",
+          feedbackCorrect: (q.feedback_correct as string | null) ?? null,
+          feedbackIncorrect: (q.feedback_incorrect as string | null) ?? null,
           teachback: (q.teachback as string | null) ?? null,
           body: q.body as QuestionBody,
         };
@@ -304,7 +309,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
 
     async hasAttempt(DailyChallengeId, questionId) {
       const rows = await t.sql(
-        `select 1 from attempts where DailyChallenge_id = $1 and question_id = $2`,
+        `select 1 from attempts where "DailyChallenge_id" = $1 and question_id = $2`,
         [DailyChallengeId, questionId],
       );
       return rows.length > 0;
@@ -313,7 +318,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
     async getAttempt(DailyChallengeId: string, questionId: string): Promise<AttemptSnapshot | null> {
       const rows = await t.sql<{ answered_index: number; correct: boolean }>(
         `select answered_index, correct from attempts
-          where DailyChallenge_id = $1 and question_id = $2`,
+          where "DailyChallenge_id" = $1 and question_id = $2`,
         [DailyChallengeId, questionId],
       );
       const row = rows[0];
@@ -333,7 +338,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
         confidence: Confidence;
       }>(
         `select question_id, correct, confidence from attempts
-          where DailyChallenge_id = $1`,
+          where "DailyChallenge_id" = $1`,
         [DailyChallengeId],
       );
       const out: Record<string, { correct: boolean; confidence: Confidence }> = {};
@@ -344,21 +349,28 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
     },
 
     async getWrongAnswersByConfidence(learnerId: string): Promise<string[]> {
+      // Only a wrong answer rated "certain" (Very sure) enters the repeat pool,
+      // and only while it is the learner's latest attempt on that question.
       const rows = await t.sql<{
         question_id: string;
+        correct: boolean;
+        confidence: string;
       }>(
-        `select question_id from attempts
-          where learner_id = $1 and correct = false
-          order by case confidence when 'certain' then 0 when 'fairly_sure' then 1 else 2 end`,
+        `select distinct on (question_id) question_id, correct, confidence
+          from attempts
+          where learner_id = $1
+          order by question_id, created_at desc`,
         [learnerId],
       );
-      return rows.map((r) => r.question_id);
+      return rows
+        .filter((r) => r.correct === false && r.confidence === "certain")
+        .map((r) => r.question_id);
     },
 
     async saveAttempt(args) {
       await t.sql(
         `insert into attempts
-           (learner_id, DailyChallenge_id, question_id, confidence, answered_index, correct,
+           (learner_id, "DailyChallenge_id", question_id, confidence, answered_index, correct,
             card_shown, is_probe, is_taught_exposure, is_practice, is_baseline,
             rung_before, rung_after)
          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
@@ -412,13 +424,13 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
 
     async completeBurst(DailyChallengeId, score, durationMs) {
       await t.sql(
-        `update DailyChallenges set status = 'completed', completed_at = now(), score = $2, duration_ms = $3
+        `update "DailyChallenges" set status = 'completed', completed_at = now(), score = $2, duration_ms = $3
          where id = $1`,
         [DailyChallengeId, score, durationMs],
       );
 
       const rows = await t.sql<{ learner_id: string; local_date: string }>(
-        `select learner_id, local_date from DailyChallenges where id = $1`,
+        `select learner_id, local_date from "DailyChallenges" where id = $1`,
         [DailyChallengeId],
       );
       const row = rows[0];
@@ -430,7 +442,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
         `insert into streaks (learner_id, programme_id, current, longest, last_active_on)
          select e.learner_id, e.programme_id, 1, 1, $1::date
          from enrolments e
-         join DailyChallenges b on b.id = $2
+         join "DailyChallenges" b on b.id = $2
          where e.learner_id = b.learner_id and e.status = 'active'
          limit 1
          on conflict (learner_id, programme_id) do update set
@@ -443,7 +455,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
 
     async hasCompletedAnyBurst(learnerId) {
       const rows = await t.sql(
-        `select 1 from DailyChallenges where learner_id = $1 and status = 'completed' limit 1`,
+        `select 1 from "DailyChallenges" where learner_id = $1 and status = 'completed' limit 1`,
         [learnerId],
       );
       return rows.length > 0;
@@ -479,7 +491,7 @@ export async function seedProgramme(
     [args.orgName ?? `Org ${Math.random().toString(36).slice(2, 8)}`],
   );
   const [programme] = await t.sql<{ id: string }>(
-    `insert into programmes (name, DailyChallenge_size, length_days, max_missions, status)
+    `insert into programmes (name, "DailyChallenge_size", length_days, max_missions, status)
      values ('Integration programme', $1, 10, 3, 'published') returning id`,
     [DailyChallengeSize],
   );

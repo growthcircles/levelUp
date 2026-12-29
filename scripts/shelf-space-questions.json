@@ -116,8 +116,8 @@
       "id": "SS-07",
       "type": "reorder",
       "prompt": "Put the shelf-space checking steps in order.",
-      "tiles": ["Check agreed space", "Look at actual space", "Compare actual with agreed", "Report any problem"],
-      "correct": [0, 1, 2, 3],
+      "tiles": ["Compare actual with agreed", "Report any problem", "Check agreed space", "Look at actual space"],
+      "correct": [2, 3, 0, 1],
       "feedbackCorrect": "Correct! Know the agreed space, compare, then report.",
       "feedbackIncorrect": "Not quite. Know the agreed space, compare, then report.",
       "difficulty": 3
@@ -157,7 +157,7 @@
       "type": "multiple_selection",
       "prompt": "Our yoghurt has less space than agreed. What should we record?",
       "options": ["Store name", "Agreed space", "Actual space", "Number of shoppers"],
-      "correct": [1, 2],
+      "correct": [0, 1, 2],
       "feedbackCorrect": "Correct! Record where the problem happened and the difference.",
       "feedbackIncorrect": "Not quite. Record where the problem happened and the difference.",
       "difficulty": 2
@@ -206,8 +206,8 @@
       "id": "SS-16",
       "type": "reorder",
       "prompt": "Put these actions in order after a shelf-space change.",
-      "tiles": ["Check agreed allocation", "Confirm actual space", "Speak with floor supervisor", "Inform our company"],
-      "correct": [0, 1, 2, 3],
+      "tiles": ["Speak with floor supervisor", "Check agreed allocation", "Inform our company", "Confirm actual space"],
+      "correct": [1, 3, 0, 2],
       "feedbackCorrect": "Correct! Confirm facts, discuss, then report.",
       "feedbackIncorrect": "Not quite. Confirm facts, discuss, then report.",
       "difficulty": 3
@@ -255,11 +255,11 @@
     {
       "id": "SS-21",
       "type": "reorder",
-      "prompt": "Put the response to reduced shelf space in order.",
-      "tiles": ["Compare current with agreed", "Record difference", "Report to correct person", "Follow up"],
-      "correct": [0, 1, 2, 3],
-      "feedbackCorrect": "Correct! Compare, record, report and follow up.",
-      "feedbackIncorrect": "Not quite. Compare, record, report and follow up.",
+      "prompt": "Put the shelf-space reporting steps in order.",
+      "tiles": ["Record agreed and actual space", "Submit report", "Check shelf", "Identify affected product"],
+      "correct": [2, 3, 0, 1],
+      "feedbackCorrect": "Correct! Check, identify, record, report.",
+      "feedbackIncorrect": "Not quite. Check, identify, record, report.",
       "difficulty": 3
     },
     {
@@ -296,8 +296,8 @@
       "id": "SS-25",
       "type": "reorder",
       "prompt": "Put the response to reduced shelf space in order.",
-      "tiles": ["Compare current with agreed", "Record difference", "Report to correct person", "Follow up"],
-      "correct": [0, 1, 2, 3],
+      "tiles": ["Report to correct person", "Compare current with agreed", "Follow up", "Record difference"],
+      "correct": [1, 3, 0, 2],
       "feedbackCorrect": "Correct! Compare, record, report and follow up.",
       "feedbackIncorrect": "Not quite. Compare, record, report and follow up.",
       "difficulty": 3

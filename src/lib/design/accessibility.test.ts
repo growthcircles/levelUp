@@ -188,7 +188,7 @@ describe("feedback: correct and incorrect carry a non-colour signal (AC-62)", ()
   it("reveals the right answer in words when the learner was wrong", () => {
     assert.match(
       runner,
-      /The answer was/,
+      /The correct answer was/,
       "a wrong answer must show the correct one in text, not only by highlighting",
     );
   });

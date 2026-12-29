@@ -31,6 +31,8 @@ export interface ServedQuestion {
   teachFirst: boolean;
   cardId: string | null;
   isProbe: boolean;
+  /** True for a Quick Refresh repeat, so the runner can show the right label. */
+  isRepeat?: boolean;
   /** Card type for teach-first cards. */
   cardType?: "text" | "video";
   /** Video source URL when cardType is "video". */
@@ -239,6 +241,7 @@ export async function serveBurst(
         questionId: item.questionId,
         position,
         isProbe: item.slot === "probe",
+        isRepeat: item.slot === "repeat",
         optionOrder: shuffledOrder(optionCount, random),
         cohortId:
           open.find((e) => e.programmeId === cand?.question.programmeId)
@@ -305,6 +308,7 @@ async function present(
       teachFirst: p.teachFirst,
       cardId: p.cardId,
       isProbe: item.isProbe,
+      isRepeat: item.isRepeat ?? false,
     });
   }
   return served;
@@ -342,7 +346,9 @@ export async function recordedFeedback(
     correct: attempt.correct,
     correctText: result.correctText,
     givenText: result.givenText,
-    explanation: q.explanation,
+    explanation: attempt.correct
+      ? (q.feedbackCorrect ?? q.explanation)
+      : (q.feedbackIncorrect ?? q.explanation),
     teachback: attempt.correct ? null : q.teachback,
   };
 }
@@ -468,7 +474,9 @@ export async function gradeAnswer(
     correct: gradeResult.correct,
     correctText: gradeResult.correctText,
     givenText: gradeResult.givenText,
-    explanation: q.explanation,
+    explanation: gradeResult.correct
+      ? (q.feedbackCorrect ?? q.explanation)
+      : (q.feedbackIncorrect ?? q.explanation),
     teachback: gradeResult.correct ? null : q.teachback,
     promoted: result.promoted,
     confidenceGap: result.confidenceGap,
