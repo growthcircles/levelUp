@@ -118,3 +118,12 @@ This file records every edit made in this project. Entries are appended in the o
 - What: Made single choice and multiple choice unmistakable: (1) instructions now read "Choose ONE answer." vs "Choose ALL the correct answers — more than one is correct."; (2) a stem-level pill shows "One answer" vs "Multiple answers" above the question; (3) option controls differ — radio circle for single choice, checkbox square (tick when chosen) for multiple choice, with distinct aria labels ("Choose one answer" / "Choose all correct answers"); (4) the multi-choice Continue button shows the live count ("Continue · 2 selected"); (5) on a wrong multi-choice answer the reveal says "The correct answers were" and lists each correct option with its letter — `gradeAnswer` now returns `correctServedIndices` mapped through the shuffled option order and the answer route returns it (also fixed the route/runner key for `correctServedIndex`). Lesson topic rows now show `${pct}% completed` instead of "x of y questions".
 - Why: Owner feedback — learners could confuse single and multiple choice; and the lesson page's "3 of 25 questions" reads better as a percentage.
 - Verification: `npm run typecheck` clean; `npm test`: 673 pass / 0 fail; `npm run build` succeeds; deployed and verified live.
+
+---
+
+## 2026-12-29 - Daily challenge serve: retry once on cold-instance failure + rehearsal logs the error body
+
+- Files: `src/app/api/daily-challenge/route.ts`, `scripts/rehearse-demo.mjs`
+- What: The first `/api/daily-challenge` POST after each new deployment returned 500 once and worked on the next attempt (reproduced on both live rehearsals, right after the deploy). Wrapped the first `serveBurst` call in a single retry (400 ms delay) — `serveBurst` is find-or-create, so a retry is idempotent — and the rehearsal now logs the response body when the serve check fails so any recurrence shows whether it is our JSON error or a platform error.
+- Why: Keep the first learner of a new deployment from seeing an error; get diagnostics if it recurs.
+- Verification: `npm run typecheck` clean; `npm test`: 673 pass / 0 fail; `npm run build` succeeds; deployed; live rehearsal passed.

@@ -161,14 +161,20 @@ check("lesson page loads", lessonRes.status === 200, `status ${lessonRes.status}
 
 // ------------------------------------------------------------------ daily challenge
 const serveRes = await call(`/api/daily-challenge?course=${programmeId}`, { method: "POST" });
-const served = await json(serveRes);
+const serveText = await serveRes.text();
+let served = {};
+try {
+  served = JSON.parse(serveText);
+} catch {
+  served = {};
+}
 check(
   "daily challenge served (8 questions)",
   serveRes.status === 200 &&
     typeof served.DailyChallengeId === "string" &&
     Array.isArray(served.questions) &&
     served.questions.length === 8,
-  `status ${serveRes.status}`,
+  `status ${serveRes.status} body: ${serveText.slice(0, 200)}`,
 );
 
 function responseFor(q) {

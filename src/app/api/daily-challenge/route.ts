@@ -43,7 +43,17 @@ export async function POST(request: Request): Promise<NextResponse> {
     const url = new URL(request.url);
     const course = url.searchParams.get("course") ?? undefined;
 
-    let result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
+    let result: Awaited<ReturnType<typeof serveBurst>>;
+    try {
+      result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
+    } catch (firstError) {
+      // A freshly booted serverless instance can fail its very first dependency
+      // call. serveBurst is find-or-create (idempotent), so one retry is safe and
+      // keeps the first learner of a new deployment from seeing an error.
+      console.error("serve DailyChallenge failed, retrying once", firstError);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
+    }
 
     // DEMO_UNLIMITED=1 lifts the once-per-day gate for presentations only:
     // clear ONLY today's challenge (items and attempts first —
