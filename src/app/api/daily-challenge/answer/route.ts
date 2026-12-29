@@ -154,6 +154,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       // The served index and the text, so the reveal cannot point at the wrong
       // option on a shuffled question.
       correctIndex: outcome.correctServedIndex,
+      correctServedIndex: outcome.correctServedIndex,
+      correctServedIndices: outcome.correctServedIndices,
       correctText: outcome.correctText,
       explanation: outcome.explanation,
       teachback: outcome.teachback,

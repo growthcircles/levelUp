@@ -1793,6 +1793,64 @@ body {
   place-items: center;
 }
 
+/* Question-type cue: one answer vs multiple answers */
+.qtype-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin: 0 0 10px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.qtype-pill.is-multi {
+  background: var(--orange-tint);
+  border-color: var(--orange);
+  color: var(--orange-deep);
+}
+
+/* Selection marks: a radio circle for single choice, a checkbox square for multiple */
+.opt-mark {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--line-strong);
+  background: var(--canvas);
+  color: var(--teal-deep);
+}
+
+.opt-radio {
+  border-radius: 50%;
+}
+
+.opt-radio.is-on {
+  border-color: var(--teal);
+}
+
+.opt-radio.is-on::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.opt-box {
+  border-radius: 6px;
+}
+
+.opt-box.is-on {
+  border-color: var(--teal);
+  background: var(--teal-tint);
+}
+
 /* Continue while nothing is chosen yet: visibly inert. */
 .btn:disabled,
 .btn-gradient:disabled {

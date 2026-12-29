@@ -109,3 +109,12 @@ This file records every edit made in this project. Entries are appended in the o
 - What: Added `width: 100%` to the mockup-sheet `.appbar` rule. `body` is a flex column and `.appbar` uses `margin: 12px auto 0`; auto cross-axis margins stop a flex item stretching, so the header shrank to its content (~360px) while `main.shell` (explicit `width: 100%`) filled the 460px sheet. With `width: 100%` + the existing `max-width: min(460px, calc(100% - 20px))` the header and shell line up as one sheet on desktop; phones stay edge-to-edge (`max-width: none` in the ≤699px block).
 - Why: Owner reported the desktop header appearing narrower than the content card on the welcome screen.
 - Verification: CSS-only change; `npm run typecheck` clean; deployed and confirmed the updated stylesheet serves `width: 100%` on `.appbar`.
+
+---
+
+## 2026-12-29 - Single vs multiple choice affordance + lesson topic % completed
+
+- Files: `src/components/learner/DailyChallengeRunner.tsx`, `src/lib/domain/lesson-session.ts`, `src/lib/services/lesson.ts`, `src/app/api/daily-challenge/answer/route.ts`, `src/components/learner/LessonIntro.tsx`, `src/app/globals.css`
+- What: Made single choice and multiple choice unmistakable: (1) instructions now read "Choose ONE answer." vs "Choose ALL the correct answers — more than one is correct."; (2) a stem-level pill shows "One answer" vs "Multiple answers" above the question; (3) option controls differ — radio circle for single choice, checkbox square (tick when chosen) for multiple choice, with distinct aria labels ("Choose one answer" / "Choose all correct answers"); (4) the multi-choice Continue button shows the live count ("Continue · 2 selected"); (5) on a wrong multi-choice answer the reveal says "The correct answers were" and lists each correct option with its letter — `gradeAnswer` now returns `correctServedIndices` mapped through the shuffled option order and the answer route returns it (also fixed the route/runner key for `correctServedIndex`). Lesson topic rows now show `${pct}% completed` instead of "x of y questions".
+- Why: Owner feedback — learners could confuse single and multiple choice; and the lesson page's "3 of 25 questions" reads better as a percentage.
+- Verification: `npm run typecheck` clean; `npm test`: 673 pass / 0 fail; `npm run build` succeeds; deployed and verified live.

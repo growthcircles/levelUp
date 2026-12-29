@@ -94,6 +94,8 @@ export interface GradeOutcome {
   promoted: boolean;
   confidenceGap: boolean;
   correctServedIndex: number;
+  /** Served positions of every correct option, for the multiple choice reveal. */
+  correctServedIndices: number[];
   rungAfter: number;
 }
 
@@ -453,8 +455,9 @@ export async function gradeAnswer(
   });
 
   // Practice and baseline change no scheduling state, so they are not persisted.
-  // Served position of the correct answer, for the client reveal.
+  // Served position(s) of the correct answer(s), for the client reveal.
   let correctServedIndex = 0;
+  let correctServedIndices: number[] = [];
   if (ctx.optionOrder && ctx.optionOrder.length > 0) {
     if (q.questionType === "single_choice") {
       const a = q.correctAnswer as { correctIndex: number };
@@ -462,6 +465,12 @@ export async function gradeAnswer(
         const pos = ctx.optionOrder.findIndex((i) => i === a.correctIndex);
         if (pos !== -1) correctServedIndex = pos;
       }
+    } else if (q.questionType === "multi_choice") {
+      const a = q.correctAnswer as { correctIndices: number[] };
+      correctServedIndices = (a.correctIndices ?? [])
+        .map((ci) => ctx.optionOrder?.findIndex((o) => o === ci) ?? -1)
+        .filter((pos) => pos !== -1)
+        .sort((x, y) => x - y);
     }
   }
 
@@ -482,5 +491,6 @@ export async function gradeAnswer(
     confidenceGap: result.confidenceGap,
     rungAfter: result.state.rung,
     correctServedIndex,
+    correctServedIndices,
   };
 }

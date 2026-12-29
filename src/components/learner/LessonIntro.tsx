@@ -153,7 +153,7 @@ export function LessonIntro({
                     <span className="lesson-name">{topic.name}</span>
                     <span className="lesson-meta">
                       {topic.total > 0
-                        ? `${topic.answered} of ${topic.total} questions`
+                        ? `${Math.round((topic.answered / topic.total) * 100)}% completed`
                         : "Content coming soon"}
                     </span>
                   </span>

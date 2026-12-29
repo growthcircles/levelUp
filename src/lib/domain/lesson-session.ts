@@ -56,6 +56,8 @@ export interface Feedback {
    * learner saw and the one `SessionQuestion.options` is in.
    */
   correctServedIndex: number;
+  /** Served positions of every correct option, for a multiple choice reveal. */
+  correctServedIndices?: number[];
   /** The correct option text. Preferred over indexing, so a reveal cannot drift. */
   correctText?: string;
   explanation: string;

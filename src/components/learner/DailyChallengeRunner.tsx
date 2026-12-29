@@ -27,7 +27,6 @@ import {
   BadgeCheckIcon,
   CrossIcon,
   QuestionIcon,
-  TickCircleIcon,
   TickIcon,
   WaveIcon,
 } from "../ui/Icons.tsx";
@@ -65,8 +64,8 @@ const CONFIDENCE_LABELS: Array<{
 
 /** One instruction line per question type, so the learner knows how to answer. */
 const QUESTION_INSTRUCTIONS: Record<QuestionType, string> = {
-  single_choice: "Pick the best response.",
-  multi_choice: "Select everything that applies.",
+  single_choice: "Choose ONE answer.",
+  multi_choice: "Choose ALL the correct answers — more than one is correct.",
   fill_blank: "Tap to fill the blank.",
   ordering: "Tap items to build the correct order.",
   categorise: "Tap each item, then tap its bucket.",
@@ -197,6 +196,7 @@ export function DailyChallengeRunner({
       const data = (await res.json()) as {
         correct?: boolean;
         correctServedIndex?: number;
+        correctServedIndices?: number[];
         correctText?: string;
         explanation?: string;
         teachback?: string | null;
@@ -217,6 +217,7 @@ export function DailyChallengeRunner({
         feedback: {
           correct: Boolean(data.correct),
           correctServedIndex: data.correctServedIndex ?? 0,
+          correctServedIndices: data.correctServedIndices ?? [],
           correctText: data.correctText ?? "",
           explanation: data.explanation ?? "",
           teachback: data.teachback ?? null,
@@ -345,6 +346,11 @@ export function DailyChallengeRunner({
 
       {(state.phase === "question" || state.phase === "confidence") && q ? (
         <section className="card">
+          {q.questionType === "single_choice" ? (
+            <p className="qtype-pill">One answer</p>
+          ) : q.questionType === "multi_choice" ? (
+            <p className="qtype-pill is-multi">Multiple answers</p>
+          ) : null}
           <h2 style={{ fontSize: "var(--text-xl)", marginBottom: 16 }}>
             {q.stem}
           </h2>
@@ -352,7 +358,7 @@ export function DailyChallengeRunner({
             {QUESTION_INSTRUCTIONS[q.questionType]}
           </p>
           {q.questionType === "single_choice" ? (
-            <div role="group" aria-label="Answers">
+            <div role="group" aria-label="Choose one answer">
               {q.options.map((option, index) => {
                 const chosen = state.selectedIndex === index;
                 return (
@@ -368,18 +374,17 @@ export function DailyChallengeRunner({
                       {String.fromCharCode(65 + index)}
                     </span>
                     <span className="opt-text">{option}</span>
-                    {chosen ? (
-                      <span className="opt-check">
-                        <TickCircleIcon size={22} />
-                      </span>
-                    ) : null}
+                    <span
+                      className={chosen ? "opt-mark opt-radio is-on" : "opt-mark opt-radio"}
+                      aria-hidden="true"
+                    />
                   </button>
                 );
               })}
             </div>
           ) : null}
           {q.questionType === "multi_choice" ? (
-            <div role="group" aria-label="Answers">
+            <div role="group" aria-label="Choose all correct answers">
               {q.options.map((option, index) => {
                 const chosen = state.selectedIndices.includes(index);
                 return (
@@ -395,11 +400,12 @@ export function DailyChallengeRunner({
                       {String.fromCharCode(65 + index)}
                     </span>
                     <span className="opt-text">{option}</span>
-                    {chosen ? (
-                      <span className="opt-check">
-                        <TickCircleIcon size={22} />
-                      </span>
-                    ) : null}
+                    <span
+                      className={chosen ? "opt-mark opt-box is-on" : "opt-mark opt-box"}
+                      aria-hidden="true"
+                    >
+                      {chosen ? <TickIcon size={14} /> : null}
+                    </span>
                   </button>
                 );
               })}
@@ -492,7 +498,9 @@ export function DailyChallengeRunner({
                     : q.questionType === "categorise")
               }
             >
-              Continue
+              {q.questionType === "multi_choice" && state.selectedIndices.length > 0
+                ? `Continue · ${state.selectedIndices.length} selected`
+                : "Continue"}
             </button>
           ) : null}
         </section>
@@ -570,14 +578,26 @@ export function DailyChallengeRunner({
           </div>
           {!state.feedback.correct ? (
             <div className="answer-reveal">
-              <span className="muted">The correct answer was</span>
+              <span className="muted">
+                {q.questionType === "multi_choice"
+                  ? "The correct answers were"
+                  : "The correct answer was"}
+              </span>
               <br />
               <strong>
                 {/* Only the exact wording the learner saw, never the full option
                     list and never the canonical position. */}
-                {state.feedback.correctText ||
-                  q.options[state.feedback.correctServedIndex] ||
-                  ""}
+                {q.questionType === "multi_choice" &&
+                state.feedback.correctServedIndices &&
+                state.feedback.correctServedIndices.length > 0
+                  ? state.feedback.correctServedIndices
+                      .map(
+                        (i) => `${String.fromCharCode(65 + i)}. ${q.options[i] ?? ""}`,
+                      )
+                      .join("  ·  ")
+                  : state.feedback.correctText ||
+                    q.options[state.feedback.correctServedIndex] ||
+                    ""}
               </strong>
             </div>
           ) : null}
