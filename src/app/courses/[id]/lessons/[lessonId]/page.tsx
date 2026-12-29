@@ -73,6 +73,12 @@ export default async function CourseLessonPage({
   });
 
   if (result.kind !== "served") {
+    // After the day's questions the TRY is the next required step: the next
+    // topic stays locked until it is done (owner review, Dec 2026). Once the
+    // TRY is in, the day is truly done and the final copy applies.
+    const tryPending =
+      result.kind === "already_completed" &&
+      topics.some((t) => t.questionsDone && t.tryRequired && !t.tryDone);
     return (
       <>
         <AppHeader {...learnerHeaderProps(learner, null)} />
@@ -83,10 +89,12 @@ export default async function CourseLessonPage({
           <h1 className="lesson-title">{lesson.name}</h1>
           <p className="muted">
             {result.kind === "already_completed"
-              ? "That's it for today. Nice work! Complete the TRY to unlock the next topic."
+              ? tryPending
+                ? "That's it for today. Nice work! Complete the TRY to unlock the next topic."
+                : "That's it for today. Nice work! Come back tomorrow for your next topic."
               : result.reason}
           </p>
-          {result.kind === "already_completed" ? (
+          {tryPending ? (
             <p style={{ marginTop: 14 }}>
               <Link className="btn-gradient" href={`/courses/${id}/try`}>
                 Continue to the TRY
