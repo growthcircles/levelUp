@@ -1615,6 +1615,10 @@ body {
 }
 
 .appbar {
+  /* Auto cross-axis margins stop a flex item stretching, so without an explicit
+     width the header shrinks to its content and sits narrower than the shell
+     sheet below it on desktop. Match the shell's width so the sheet lines up. */
+  width: 100%;
   max-width: min(460px, calc(100% - 20px));
   margin: 12px auto 0;
   background: var(--canvas);

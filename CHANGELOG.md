@@ -100,3 +100,12 @@ This file records every edit made in this project. Entries are appended in the o
 - What: Quoted the mixed-case identifiers in raw SQL (`"DailyChallenge_size"`, `"DailyChallenges"`, `"DailyChallenge_items"`, `"DailyChallenge_id"`) across the SQL repository and the DB tests so they match migration 0020's quoted names; updated the constraint regexes to the real names (`bursts_unique_per_day_programme`, `burst_size`); added the 5 missing route loading + error states (AC-106: lessons, lessons/[lessonId], pre-course, video-intro, courses/demo/lessons); fixed 3 stale regex tests (drag list, "The correct answer was", "Starting check"); reconciled AC-78 with the demo's 6 fresh + 2 repeats rule (≤6 unseen); added `scripts/rehearse-demo.mjs` which walks the full demo journey over HTTP — login → reset → welcome / video / pre-course → pre-assessment → hub → lessons → daily challenge (3 answers, mid-round re-serve proving resume, remaining answers, complete) → TRY → SHOW (photo upload + checklist) → post-assessment + summary → profile → final reset.
 - Why: Demo readiness Step 7 — green gates and an end-to-end rehearsal of the demo journey against the production build.
 - Verification: `npm run typecheck` clean; `npm test`: **673 pass / 0 fail / 0 cancelled** (was 593 / 36 / 44); `npm run build` succeeds; `node scripts/rehearse-demo.mjs http://127.0.0.1:3000` → **REHEARSAL PASSED** (22 checks) against `next start`, ending with a final reset so the demo learner is fresh. The temporary server and logs were cleaned up.
+
+---
+
+## 2026-12-29 - Fix desktop header width (appbar narrower than the sheet)
+
+- Files: `src/app/globals.css`
+- What: Added `width: 100%` to the mockup-sheet `.appbar` rule. `body` is a flex column and `.appbar` uses `margin: 12px auto 0`; auto cross-axis margins stop a flex item stretching, so the header shrank to its content (~360px) while `main.shell` (explicit `width: 100%`) filled the 460px sheet. With `width: 100%` + the existing `max-width: min(460px, calc(100% - 20px))` the header and shell line up as one sheet on desktop; phones stay edge-to-edge (`max-width: none` in the ≤699px block).
+- Why: Owner reported the desktop header appearing narrower than the content card on the welcome screen.
+- Verification: CSS-only change; `npm run typecheck` clean; deployed and confirmed the updated stylesheet serves `width: 100%` on `.appbar`.
