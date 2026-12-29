@@ -112,7 +112,7 @@ export class SupabaseLessonRepository implements DailyChallengeRepository {
 
     const { data: questions, error } = await this.db
       .from("questions")
-      .select("id, topic_id, programme_id, difficulty, teach_first")
+      .select("id, topic_id, programme_id, difficulty, teach_first, question_type")
       .eq("status", "published")
       .eq("is_assessment", false)
       .in("programme_id", programmeIds);
@@ -148,6 +148,7 @@ export class SupabaseLessonRepository implements DailyChallengeRepository {
         programmeId: q.programme_id as string,
         difficulty: q.difficulty as 1 | 2 | 3,
         teachFirst: Boolean(q.teach_first),
+        questionType: (q.question_type as string | null) ?? undefined,
       },
       state: stateByQuestion.get(q.id as string) ?? null,
       topicAccuracy: null,

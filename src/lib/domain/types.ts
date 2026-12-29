@@ -15,6 +15,8 @@ export interface QuestionRef {
   programmeId: string;
   difficulty: 1 | 2 | 3;
   teachFirst: boolean;
+  /** Interaction type, so a round can mix types instead of serving one first. */
+  questionType?: string;
 }
 
 /** Per-learner scheduling state for one question (question_states). */

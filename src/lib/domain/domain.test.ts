@@ -432,6 +432,7 @@ function candidate(
     difficulty?: 1 | 2 | 3;
     teachFirst?: boolean;
     boosted?: boolean;
+    questionType?: string;
   } = {},
 ): DailyChallengeCandidate {
   const {
@@ -443,6 +444,7 @@ function candidate(
     difficulty = 2,
     teachFirst = false,
     boosted = false,
+    questionType,
   } = opts;
   const state: QuestionState | null =
     timesSeen === 0 && due === null
@@ -457,7 +459,7 @@ function candidate(
             lastSeenOffset === null ? null : addDays(MON, lastSeenOffset),
         };
   return {
-    question: { id, topicId, programmeId: "p1", difficulty, teachFirst },
+    question: { id, topicId, programmeId: "p1", difficulty, teachFirst, questionType },
     state,
     topicAccuracy: null,
     recentAccuracy: null,
@@ -481,6 +483,51 @@ describe("selection: DailyChallenge construction (AC-13, AC-14, AC-78, AC-94)", 
     assert.equal(plan.items.length, 8);
     assert.equal(plan.short, false);
     assert.ok(plan.items.every((i) => i.slot === "new"));
+  });
+
+  it("mixes question types in a round when the bank has several types", () => {
+    // All candidates at difficulty 2, like the demo bank where every multiple
+    // choice question shares a difficulty. Without type stratification the
+    // round serves one type first; with it the round alternates the types.
+    const multiTopics = ["t0", "t1", "t2", "t3", "t0", "t1"];
+    const singleTopics = ["t1", "t2", "t3", "t0", "t1", "t2", "t3", "t0"];
+    const fillTopics = ["t2", "t3", "t0", "t1"];
+    const orderingTopics = ["t3", "t0", "t1", "t2"];
+    const pool = [
+      ...multiTopics.map((t, i) =>
+        candidate(`m${i}`, t, { questionType: "multi_choice" }),
+      ),
+      ...singleTopics.map((t, i) =>
+        candidate(`s${i}`, t, { questionType: "single_choice" }),
+      ),
+      ...fillTopics.map((t, i) =>
+        candidate(`f${i}`, t, { questionType: "fill_blank" }),
+      ),
+      ...orderingTopics.map((t, i) =>
+        candidate(`o${i}`, t, { questionType: "ordering" }),
+      ),
+    ];
+    const plan = constructBurst(pool, {
+      DailyChallengeSize: 8,
+      today: MON,
+      probeGapDays: 3,
+      firstBurst: true,
+      topicCount: 4,
+      random: () => 0.5,
+    });
+    const types = plan.items
+      .map((item) => pool.find((c) => c.question.id === item.questionId)?.question.questionType)
+      .sort();
+    assert.deepEqual(types, [
+      "fill_blank",
+      "fill_blank",
+      "multi_choice",
+      "multi_choice",
+      "ordering",
+      "ordering",
+      "single_choice",
+      "single_choice",
+    ]);
   });
 
   it("AC-78 (demo): from the second DailyChallenge at most six items are unseen", () => {

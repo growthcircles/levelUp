@@ -92,7 +92,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
 
     async getCandidates(learnerId, enrolmentIds) {
       const rows = await t.sql<Record<string, unknown>>(
-        `select q.id, q.topic_id, q.programme_id, q.difficulty, q.teach_first
+        `select q.id, q.topic_id, q.programme_id, q.difficulty, q.teach_first, q.question_type
          from questions q
          join enrolments e on e.programme_id = q.programme_id
          where e.learner_id = $1
@@ -129,6 +129,7 @@ export function createSqlBurstRepository(t: TestDb): DailyChallengeRepository {
           programmeId: q.programme_id as string,
           difficulty: q.difficulty as 1 | 2 | 3,
           teachFirst: Boolean(q.teach_first),
+          questionType: (q.question_type as string | null) ?? undefined,
         },
         state: byQuestion.get(q.id as string) ?? null,
         topicAccuracy: null,

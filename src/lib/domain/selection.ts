@@ -189,8 +189,37 @@ export function constructBurst(
   const unseen = candidates
     .filter((c) => c.state === null || c.state.timesSeen === 0)
     .sort((a, b) => score(b, opts.today) - score(a, opts.today));
-  let newTaken = 0;
+
+  // Mix the interaction types in a round. On a fresh bank every unseen question
+  // ties on difficulty, and a plain score sort then serves one type first (all
+  // six multiple choice questions before any single choice). Stratify by type
+  // and take round-robin so the learner sees a spread of question types.
+  const typeBuckets = new Map<string, DailyChallengeCandidate[]>();
+  const typeOrder: string[] = [];
   for (const c of unseen) {
+    const type = c.question.questionType ?? "single_choice";
+    const bucket = typeBuckets.get(type);
+    if (bucket) bucket.push(c);
+    else {
+      typeBuckets.set(type, [c]);
+      typeOrder.push(type);
+    }
+  }
+  const unseenMixed: DailyChallengeCandidate[] = [];
+  let drained = false;
+  while (!drained) {
+    drained = true;
+    for (const type of typeOrder) {
+      const next = typeBuckets.get(type)?.shift();
+      if (next) {
+        unseenMixed.push(next);
+        drained = false;
+      }
+    }
+  }
+
+  let newTaken = 0;
+  for (const c of unseenMixed) {
     if (slotsLeft() <= 0 || newTaken >= allowance) break;
     if (canTake(c)) {
       take(c, "new");

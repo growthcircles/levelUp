@@ -127,3 +127,12 @@ This file records every edit made in this project. Entries are appended in the o
 - What: The first `/api/daily-challenge` POST after each new deployment returned 500 once and worked on the next attempt (reproduced on both live rehearsals, right after the deploy). Wrapped the first `serveBurst` call in a single retry (400 ms delay) — `serveBurst` is find-or-create, so a retry is idempotent — and the rehearsal now logs the response body when the serve check fails so any recurrence shows whether it is our JSON error or a platform error.
 - Why: Keep the first learner of a new deployment from seeing an error; get diagnostics if it recurs.
 - Verification: `npm run typecheck` clean; `npm test`: 673 pass / 0 fail; `npm run build` succeeds; deployed; live rehearsal passed.
+
+---
+
+## 2026-12-29 - Mix question types in a round (all questions were coming up as multiple choice)
+
+- Files: `src/lib/domain/types.ts`, `src/lib/domain/selection.ts`, `src/lib/services/supabase-lesson-repo.ts`, `src/lib/db/sql-lesson-repo.ts`, `src/lib/domain/domain.test.ts`
+- What: The first round was dominated by multiple choice — all six `multi_choice` questions share difficulty 2 and the unseen-question score favours difficulty 2 for a new learner, so the score sort served all six multi-choice questions before any single choice. Added `questionType` to `QuestionRef` and the candidate queries (both repos), and stratified the new-question tier in `constructBurst` by question type, taking round-robin (score order kept within each type). An 8-question round on the demo bank now alternates single / multi / fill-blank / ordering (two of each); fallback order unchanged. Added a regression test.
+- Why: Owner feedback — every question appeared as multiple choice.
+- Verification: `npm run typecheck` clean; `npm test`: 674 pass / 0 fail (new test passes); `npm run build` succeeds; deployed and the served payload verified to mix types.
