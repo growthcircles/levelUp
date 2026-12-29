@@ -145,3 +145,12 @@ This file records every edit made in this project. Entries are appended in the o
 - What: The first stratified attempt only fixed the new tier; all 25 demo questions sit in one topic, so the per-topic cap filled 2 slots there and the fallback (cap relaxation) still walked the score-sorted `unseen` array, serving all six multi-choice questions first again. The fallback now iterates `unseenMixed` (the type-stratified order). Added a regression test for the single-topic cap-fallback shape.
 - Why: Owner feedback — all questions still appeared as multiple choice on the live demo.
 - Verification: `npm run typecheck` clean; `npm test`: 675 pass / 0 fail; `npm run build` succeeds; deployed and the live served payload verified to mix types.
+
+---
+
+## 2026-12-29 - Tap-to-fill word chips (one word per blank) + cleaner ordering rows
+
+- Files: `src/components/learner/DailyChallengeRunner.tsx`, `src/components/ui/Icons.tsx`, `src/lib/domain/question-types.ts`, `src/lib/services/learner-lessons.ts`, `src/app/globals.css`, `scripts/seed-demo.mjs`, `scripts/sync-demo-questions.mjs`, `scripts/shelf-space-questions.json`
+- What: Fill-the-blank no longer uses a text input: the prompt renders inline with a dashed blank slot and a bank of tappable word chips (tap to fill, tap again to clear; one chip per blank; Continue stays gated until every blank is filled). The word bank comes from a new `choices` field on the fill-blank body (added to the type, the lesson question mapper, the seed and sync script, and synced into the demo DB). SS-05 is now a single-word answer: "The space our products occupy on a shelf is our share of ____." with choices shelf / stock / price (was "share of shelf"). Ordering got a proper UI: numbered rows as cards with round chevron up/down buttons (new ChevronDownIcon) and aria labels, replacing the raw "Move up / Move down" buttons. CSS for `.fill-prompt`, `.blank-slot`, `.word-bank`, `.word-chip` and `.order-list` / `.order-row` / `.order-pos` / `.order-text` / `.order-actions` / `.order-btn`.
+- Why: Owner feedback — ordering looked clunky; fill-blank should be tap-to-fill word chips with single-word answers.
+- Verification: sync ran (30 questions updated; all four fill-blank bodies carry single-word choices); `npm run typecheck` clean; `npm test`: 675 pass / 0 fail; `npm run build` succeeds; deployed and verified live.

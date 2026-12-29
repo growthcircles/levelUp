@@ -220,6 +220,7 @@ function mapDbQuestionToSessionQuestion(row: Record<string, unknown>): SessionQu
     body = {
       prompt: typedBody.prompt as string,
       accepted: (typedBody.accepted as string[][] | undefined) ?? [],
+      choices: (typedBody.choices as string[] | undefined) ?? undefined,
     };
   } else if (questionType === "ordering") {
     body = { items: (typedBody.items as string[] | undefined) ?? [] };

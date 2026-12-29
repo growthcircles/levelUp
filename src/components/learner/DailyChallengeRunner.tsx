@@ -25,6 +25,8 @@ import { enqueueAnswer, enqueueComplete } from "../../lib/offline/queue.ts";
 import {
   ArrowLeftInlineIcon,
   BadgeCheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   CrossIcon,
   QuestionIcon,
   TickIcon,
@@ -128,6 +130,16 @@ export function DailyChallengeRunner({
     fillBlankBody !== null
       ? fillBlankBody.accepted.every((_, index) => (state.values[index] ?? "") !== "")
       : false;
+  // Tap-to-fill word bank: the supplied choices, else the primary accepted
+  // answer per blank. The prompt is split on its {{n}} placeholders so the
+  // blanks render inline.
+  const fillChips =
+    fillBlankBody !== null
+      ? (fillBlankBody.choices ??
+          fillBlankBody.accepted.map((options) => options[0] ?? "").filter(Boolean))
+      : [];
+  const fillParts =
+    fillBlankBody !== null ? fillBlankBody.prompt.split(/\{\{\d+\}\}/) : [];
 
   /**
    * Send one answer. Called from an event handler, never from an effect, so the
@@ -412,47 +424,87 @@ export function DailyChallengeRunner({
             </div>
           ) : null}
           {q.questionType === "fill_blank" && fillBlankBody ? (
-            <div role="group" aria-label="Blanks">
-              {fillBlankBody.accepted.map((_, blankIndex) => (
-                <input
-                  key={blankIndex}
-                  type="text"
-                  value={state.values[blankIndex] ?? ""}
-                  onChange={(event) =>
-                    dispatch({
-                      type: "set_value",
-                      blankIndex,
-                      value: event.target.value,
-                    })
-                  }
-                  placeholder={`Blank ${blankIndex + 1}`}
-                />
-              ))}
-            </div>
+            <>
+              <p className="fill-prompt" aria-live="polite">
+                {fillParts.map((part, i) => (
+                  <span key={i}>
+                    {part}
+                    {i < fillBlankBody.accepted.length ? (
+                      <span className="blank-slot">
+                        {(state.values[i] ?? "").trim() || "____"}
+                      </span>
+                    ) : null}
+                  </span>
+                ))}
+              </p>
+              <div className="word-bank" role="group" aria-label="Word choices">
+                {fillChips.map((chip) => {
+                  const blankCount = fillBlankBody.accepted.length;
+                  const usedAt = Array.from({ length: blankCount }, (_, i) => i).find(
+                    (i) => (state.values[i] ?? "") === chip,
+                  );
+                  const used = usedAt !== undefined;
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      className={used ? "word-chip is-used" : "word-chip"}
+                      aria-pressed={used}
+                      disabled={state.phase === "confidence"}
+                      onClick={() => {
+                        if (usedAt !== undefined) {
+                          dispatch({ type: "set_value", blankIndex: usedAt, value: "" });
+                          return;
+                        }
+                        const emptyAt = Array.from({ length: blankCount }, (_, i) => i).find(
+                          (i) => !(state.values[i] ?? "").trim(),
+                        );
+                        dispatch({
+                          type: "set_value",
+                          blankIndex: emptyAt ?? blankCount - 1,
+                          value: chip,
+                        });
+                      }}
+                    >
+                      {chip}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           ) : null}
           {q.questionType === "ordering" && orderingBody ? (
-            <div role="group" aria-label="Order">
+            <div className="order-list" role="group" aria-label="Order">
               {orderItems.map((itemIndex, position) => (
                 <div key={itemIndex} className="order-row">
-                  <span>{orderingBody.items[itemIndex]}</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      dispatch({ type: "move_item", fromIndex: position, toIndex: position - 1 })
-                    }
-                    disabled={position === 0}
-                  >
-                    Move up
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      dispatch({ type: "move_item", fromIndex: position, toIndex: position + 1 })
-                    }
-                    disabled={position === orderItems.length - 1}
-                  >
-                    Move down
-                  </button>
+                  <span className="order-pos" aria-hidden="true">
+                    {position + 1}
+                  </span>
+                  <span className="order-text">{orderingBody.items[itemIndex]}</span>
+                  <span className="order-actions">
+                    <button
+                      type="button"
+                      className="order-btn"
+                      aria-label={`Move "${orderingBody.items[itemIndex]}" up`}
+                      onClick={() =>
+                        dispatch({ type: "move_item", fromIndex: position, toIndex: position - 1 })
+                      }
+                      disabled={position === 0}
+                    >
+                      <ChevronUpIcon size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className="order-btn"
+                      aria-label={`Move "${orderingBody.items[itemIndex]}" down`}
+                      onClick={() =>
+                        dispatch({ type: "move_item", fromIndex: position, toIndex: position + 1 })
+                      }
+                      disabled={position === orderItems.length - 1}
+                    >
+                      <ChevronDownIcon size={18} />
+                    </button>
+                  </span>
                 </div>
               ))}
             </div>

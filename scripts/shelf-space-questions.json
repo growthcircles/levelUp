@@ -95,9 +95,9 @@
     {
       "id": "SS-05",
       "type": "tap_fill_blank",
-      "prompt": "The space our products occupy on a shelf is our ____.",
-      "choices": ["share of shelf", "stock level", "selling price"],
-      "correct": "share of shelf",
+      "prompt": "The space our products occupy on a shelf is our share of ____.",
+      "choices": ["shelf", "stock", "price"],
+      "correct": "shelf",
       "feedbackCorrect": "Correct! Share of shelf is our display space.",
       "feedbackIncorrect": "Not quite. Share of shelf is our display space.",
       "difficulty": 1

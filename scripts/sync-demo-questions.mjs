@@ -67,7 +67,11 @@ function questionToRow(q, isAssessment) {
       row.question_type = "fill_blank";
       row.options = null;
       row.correct_index = null;
-      row.body = { prompt: q.prompt.replace(/____/, "{{1}}"), accepted: [[q.correct]] };
+      row.body = {
+        prompt: q.prompt.replace(/____/, "{{1}}"),
+        accepted: [[q.correct]],
+        choices: q.choices ?? null,
+      };
       row.answer = { values: [q.correct] };
       break;
     case "reorder":

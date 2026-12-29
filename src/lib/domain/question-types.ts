@@ -64,6 +64,8 @@ export interface FillBlankBody {
   prompt: string;
   /** Accepted answers per blank, in order. An empty array is invalid. */
   accepted: string[][];
+  /** Word bank for the tap-to-fill interaction; each chip is one word. */
+  choices?: string[];
 }
 export interface FillBlankAnswer {
   /** One chosen string per blank, in order. */
