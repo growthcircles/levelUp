@@ -530,6 +530,48 @@ describe("selection: DailyChallenge construction (AC-13, AC-14, AC-78, AC-94)", 
     ]);
   });
 
+  it("still mixes types when the whole bank sits in one topic (cap fallback)", () => {
+    // The demo bank shape: one topic, 25 questions across four types, all at
+    // difficulty 2. The per-topic cap fills only two slots in the new tier, so
+    // the fallback must keep the stratified order or the round reverts to one
+    // type first.
+    const pool = [
+      ...Array.from({ length: 11 }, (_, i) =>
+        candidate(`s${i}`, "t0", { questionType: "single_choice" }),
+      ),
+      ...Array.from({ length: 6 }, (_, i) =>
+        candidate(`m${i}`, "t0", { questionType: "multi_choice" }),
+      ),
+      ...Array.from({ length: 4 }, (_, i) =>
+        candidate(`f${i}`, "t0", { questionType: "fill_blank" }),
+      ),
+      ...Array.from({ length: 4 }, (_, i) =>
+        candidate(`o${i}`, "t0", { questionType: "ordering" }),
+      ),
+    ];
+    const plan = constructBurst(pool, {
+      DailyChallengeSize: 8,
+      today: MON,
+      probeGapDays: 3,
+      firstBurst: true,
+      topicCount: 1,
+      random: () => 0.5,
+    });
+    const types = plan.items
+      .map((item) => pool.find((c) => c.question.id === item.questionId)?.question.questionType)
+      .sort();
+    assert.deepEqual(types, [
+      "fill_blank",
+      "fill_blank",
+      "multi_choice",
+      "multi_choice",
+      "ordering",
+      "ordering",
+      "single_choice",
+      "single_choice",
+    ]);
+  });
+
   it("AC-78 (demo): from the second DailyChallenge at most six items are unseen", () => {
     const seen = Array.from({ length: 8 }, (_, i) =>
       candidate(`s${i}`, `t${i % 4}`, { timesSeen: 2, timesCorrect: 2, due: 1, rung: 1 }),

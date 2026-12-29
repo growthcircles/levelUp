@@ -136,3 +136,12 @@ This file records every edit made in this project. Entries are appended in the o
 - What: The first round was dominated by multiple choice — all six `multi_choice` questions share difficulty 2 and the unseen-question score favours difficulty 2 for a new learner, so the score sort served all six multi-choice questions before any single choice. Added `questionType` to `QuestionRef` and the candidate queries (both repos), and stratified the new-question tier in `constructBurst` by question type, taking round-robin (score order kept within each type). An 8-question round on the demo bank now alternates single / multi / fill-blank / ordering (two of each); fallback order unchanged. Added a regression test.
 - Why: Owner feedback — every question appeared as multiple choice.
 - Verification: `npm run typecheck` clean; `npm test`: 674 pass / 0 fail (new test passes); `npm run build` succeeds; deployed and the served payload verified to mix types.
+
+---
+
+## 2026-12-29 - Type mix follow-up: fallback keeps the stratified order
+
+- Files: `src/lib/domain/selection.ts`, `src/lib/domain/domain.test.ts`
+- What: The first stratified attempt only fixed the new tier; all 25 demo questions sit in one topic, so the per-topic cap filled 2 slots there and the fallback (cap relaxation) still walked the score-sorted `unseen` array, serving all six multi-choice questions first again. The fallback now iterates `unseenMixed` (the type-stratified order). Added a regression test for the single-topic cap-fallback shape.
+- Why: Owner feedback — all questions still appeared as multiple choice on the live demo.
+- Verification: `npm run typecheck` clean; `npm test`: 675 pass / 0 fail; `npm run build` succeeds; deployed and the live served payload verified to mix types.

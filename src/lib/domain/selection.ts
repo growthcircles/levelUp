@@ -273,7 +273,7 @@ export function constructBurst(
     }
   }
   if (slotsLeft() > 0) {
-    for (const c of unseen) {
+    for (const c of unseenMixed) {
       if (slotsLeft() <= 0) break;
       if (used.has(c.question.id)) continue;
       take(c, "new");
