@@ -25,8 +25,6 @@ import { enqueueAnswer, enqueueComplete } from "../../lib/offline/queue.ts";
 import {
   ArrowLeftInlineIcon,
   BadgeCheckIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
   CrossIcon,
   QuestionIcon,
   TickIcon,
@@ -69,10 +67,10 @@ const QUESTION_INSTRUCTIONS: Record<QuestionType, string> = {
   single_choice: "Choose ONE answer.",
   multi_choice: "Choose ALL the correct answers — more than one is correct.",
   fill_blank: "Tap to fill the blank.",
-  ordering: "Tap items to build the correct order.",
+  ordering: "Tap the choices in order — 1 to 4.",
   categorise: "Tap each item, then tap its bucket.",
   fill_blank_drag: "Tap to fill the blank.",
-  ordering_drag: "Tap items to build the correct order.",
+  ordering_drag: "Tap the choices in order — 1 to 4.",
   matching: "Tap each item, then tap its bucket.",
 };
 
@@ -118,13 +116,6 @@ export function DailyChallengeRunner({
   const fillBlankBody = q && q.questionType === "fill_blank" ? (q.body as FillBlankBody) : null;
   const orderingBody = q && q.questionType === "ordering" ? (q.body as OrderingBody) : null;
   const categoriseBody = q && q.questionType === "categorise" ? (q.body as CategoriseBody) : null;
-  // The ordering shown starts as the identity order until the learner rearranges it.
-  const orderItems: number[] =
-    orderingBody && state.order.length > 0
-      ? state.order
-      : orderingBody
-        ? orderingBody.items.map((_, index) => index)
-        : [];
   // For fill in the blank, the Continue control only appears once every blank is filled.
   const blanksComplete =
     fillBlankBody !== null
@@ -474,40 +465,39 @@ export function DailyChallengeRunner({
             </>
           ) : null}
           {q.questionType === "ordering" && orderingBody ? (
-            <div className="order-list" role="group" aria-label="Order">
-              {orderItems.map((itemIndex, position) => (
-                <div key={itemIndex} className="order-row">
-                  <span className="order-pos" aria-hidden="true">
-                    {position + 1}
-                  </span>
-                  <span className="order-text">{orderingBody.items[itemIndex]}</span>
-                  <span className="order-actions">
+            <>
+              <div className="order-list" role="group" aria-label="Rank the choices in order">
+                {orderingBody.items.map((item, itemIndex) => {
+                  const rank = state.order.indexOf(itemIndex);
+                  const ranked = rank !== -1;
+                  return (
                     <button
+                      key={item}
                       type="button"
-                      className="order-btn"
-                      aria-label={`Move "${orderingBody.items[itemIndex]}" up`}
-                      onClick={() =>
-                        dispatch({ type: "move_item", fromIndex: position, toIndex: position - 1 })
+                      className={ranked ? "order-row is-ranked" : "order-row"}
+                      aria-pressed={ranked}
+                      aria-label={
+                        ranked
+                          ? `${item} — ranked ${rank + 1}. Tap to remove.`
+                          : `${item} — tap to rank next.`
                       }
-                      disabled={position === 0}
+                      disabled={state.phase === "confidence"}
+                      onClick={() => dispatch({ type: "toggle_rank", itemIndex })}
                     >
-                      <ChevronUpIcon size={18} />
+                      <span className="order-pos" aria-hidden="true">
+                        {ranked ? rank + 1 : ""}
+                      </span>
+                      <span className="order-text">{item}</span>
                     </button>
-                    <button
-                      type="button"
-                      className="order-btn"
-                      aria-label={`Move "${orderingBody.items[itemIndex]}" down`}
-                      onClick={() =>
-                        dispatch({ type: "move_item", fromIndex: position, toIndex: position + 1 })
-                      }
-                      disabled={position === orderItems.length - 1}
-                    >
-                      <ChevronDownIcon size={18} />
-                    </button>
-                  </span>
-                </div>
-              ))}
-            </div>
+                  );
+                })}
+              </div>
+              <p className="muted" style={{ marginBottom: 12 }}>
+                {state.order.length < orderingBody.items.length
+                  ? "Tap the choices in order: first, second, third, fourth. Tap a ranked choice again to undo."
+                  : "Tap a ranked choice again to change the order."}
+              </p>
+            </>
           ) : null}
           {q.questionType === "categorise" && categoriseBody ? (
             <div role="group" aria-label="Buckets">
@@ -534,7 +524,7 @@ export function DailyChallengeRunner({
           ) : null}
           {/* Continue stays inert until the learner has actually chosen something:
               at least one option for multiple choice, every blank filled, every
-              item bucketed. Ordering starts in a valid state, so it may proceed. */}
+              choice ranked in order, every item bucketed. */}
           {state.phase === "question" && q.questionType !== "single_choice" ? (
             <button
               type="button"
@@ -543,6 +533,9 @@ export function DailyChallengeRunner({
               disabled={
                 (q.questionType === "multi_choice" && state.selectedIndices.length === 0) ||
                 (q.questionType === "fill_blank" && !blanksComplete) ||
+                (q.questionType === "ordering" &&
+                  orderingBody !== null &&
+                  state.order.length < orderingBody.items.length) ||
                 (q.questionType === "categorise" &&
                   categoriseBody !== null &&
                   state.bucketByItem

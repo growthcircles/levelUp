@@ -1908,70 +1908,70 @@ body {
   cursor: default;
 }
 
-/* Ordering: numbered rows with round up/down controls */
+/* Ordering: tap the choices in order — each tap assigns the next rank (1-4) */
 .order-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .order-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
+  width: 100%;
+  padding: 12px;
   border: 2px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+
+.order-row:hover:not(:disabled),
+.order-row:focus-visible {
+  border-color: var(--teal);
+}
+
+.order-row.is-ranked {
+  border-color: var(--teal);
+  background: var(--teal-tint);
+  box-shadow: 0 0 0 3px rgba(19, 152, 155, 0.18);
+}
+
+.order-row:disabled {
+  cursor: default;
 }
 
 .order-pos {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: var(--teal-tint);
-  color: var(--teal-deep);
+  border: 2px dashed var(--line-strong);
+  background: var(--canvas);
+  color: #ffffff;
   font-weight: 750;
   font-size: var(--text-sm);
+}
+
+.order-row.is-ranked .order-pos {
+  border-style: solid;
+  border-color: var(--teal);
+  background: var(--teal);
 }
 
 .order-text {
   flex: 1;
   font-weight: 650;
   color: var(--ink);
-}
-
-.order-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.order-btn {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 2px solid var(--line-strong);
-  background: var(--canvas);
-  color: var(--teal-deep);
-  cursor: pointer;
-}
-
-.order-btn:hover:not(:disabled),
-.order-btn:focus-visible {
-  border-color: var(--teal);
-  background: var(--teal-tint);
-}
-
-.order-btn:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 /* Continue while nothing is chosen yet: visibly inert. */

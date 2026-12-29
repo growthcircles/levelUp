@@ -95,6 +95,7 @@ export type DailyChallengeAction =
   | { type: "confirm_selection" }
   | { type: "set_value"; blankIndex: number; value: string }
   | { type: "move_item"; fromIndex: number; toIndex: number }
+  | { type: "toggle_rank"; itemIndex: number }
   | { type: "assign_bucket"; itemIndex: number; bucketIndex: number }
   | { type: "set_confidence"; confidence: Confidence }
   | { type: "grade_succeeded"; feedback: Feedback }
@@ -289,6 +290,20 @@ export function reducer(state: DailyChallengeState, action: DailyChallengeAction
       const [removed] = next.splice(action.fromIndex, 1);
       next.splice(action.toIndex, 0, removed as number);
       return { ...state, order: next };
+    }
+
+    case "toggle_rank": {
+      // Tap-to-rank: tapping a choice appends it as the next rank (1, 2, 3 ...);
+      // tapping a ranked choice removes it and the later ranks close up.
+      if (state.phase !== "question") return state;
+      const q = currentQuestion(state);
+      if (!q || q.questionType !== "ordering") return state;
+      const itemCount = (q.body as OrderingBody).items.length;
+      if (action.itemIndex < 0 || action.itemIndex >= itemCount) return state;
+      if (state.order.includes(action.itemIndex)) {
+        return { ...state, order: state.order.filter((i) => i !== action.itemIndex) };
+      }
+      return { ...state, order: [...state.order, action.itemIndex] };
     }
 
     case "assign_bucket": {

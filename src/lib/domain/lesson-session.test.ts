@@ -364,3 +364,21 @@ describe("session: resume and errors (AC-52, AC-58)", () => {
     assert.equal(answeredCount(s), 1);
   });
 });
+
+describe("session: ordering by tapping a rank (1-4)", () => {
+  const orderingQ = question("o1", {
+    questionType: "ordering",
+    body: { items: ["First", "Second", "Third", "Fourth"] },
+  });
+
+  it("tapping assigns ranks in tap order and tapping again removes", () => {
+    let s = fresh({ questions: [orderingQ] });
+    s = run(s, { type: "toggle_rank", itemIndex: 2 });
+    s = run(s, { type: "toggle_rank", itemIndex: 0 });
+    assert.deepEqual(s.order, [2, 0], "tap order is the ranking");
+    s = run(s, { type: "toggle_rank", itemIndex: 2 });
+    assert.deepEqual(s.order, [0], "tapping a ranked choice removes it");
+    s = run(s, { type: "toggle_rank", itemIndex: 2 });
+    assert.deepEqual(s.order, [0, 2], "and it can be ranked again");
+  });
+});

@@ -154,3 +154,12 @@ This file records every edit made in this project. Entries are appended in the o
 - What: Fill-the-blank no longer uses a text input: the prompt renders inline with a dashed blank slot and a bank of tappable word chips (tap to fill, tap again to clear; one chip per blank; Continue stays gated until every blank is filled). The word bank comes from a new `choices` field on the fill-blank body (added to the type, the lesson question mapper, the seed and sync script, and synced into the demo DB). SS-05 is now a single-word answer: "The space our products occupy on a shelf is our share of ____." with choices shelf / stock / price (was "share of shelf"). Ordering got a proper UI: numbered rows as cards with round chevron up/down buttons (new ChevronDownIcon) and aria labels, replacing the raw "Move up / Move down" buttons. CSS for `.fill-prompt`, `.blank-slot`, `.word-bank`, `.word-chip` and `.order-list` / `.order-row` / `.order-pos` / `.order-text` / `.order-actions` / `.order-btn`.
 - Why: Owner feedback — ordering looked clunky; fill-blank should be tap-to-fill word chips with single-word answers.
 - Verification: sync ran (30 questions updated; all four fill-blank bodies carry single-word choices); `npm run typecheck` clean; `npm test`: 675 pass / 0 fail; `npm run build` succeeds; deployed and verified live.
+
+---
+
+## 2026-12-29 - Ordering by tap-to-rank (1-4) instead of move up/down
+
+- Files: `src/lib/domain/lesson-session.ts`, `src/components/learner/DailyChallengeRunner.tsx`, `src/app/globals.css`, `src/lib/domain/lesson-session.test.ts`
+- What: Ordering is now tap-to-rank: the choices render as cards in their served order; each tap assigns the next rank (1, 2, 3 ...) shown in a numbered circle; tapping a ranked choice removes it and the later ranks close up. The chevron up/down buttons and their CSS are gone (the `move_item` reducer action stays for compatibility). Instruction text is "Tap the choices in order — 1 to 4."; Continue stays disabled until every choice is ranked; a hint explains tap-to-rank and undo. The submitted `order` is the tap sequence, so grading is unchanged. Added a reducer test for `toggle_rank`.
+- Why: Owner suggestion — asking the learner to rank the choices 1–4 is simpler and clearer than moving rows.
+- Verification: `npm run typecheck` clean; `npm test`: 676 pass / 0 fail; `npm run build` succeeds; deployed; live rehearsal passed.
