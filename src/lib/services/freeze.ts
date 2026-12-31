@@ -1,5 +1,6 @@
 import "server-only";
 
+import { gatesEnforced } from "../config/instance.ts";
 import { createServiceClient } from "../supabase/service.ts";
 import {
   acceptsAttempt,
@@ -80,8 +81,10 @@ export async function acceptsAnswerNow(
 ): Promise<{ decision: AttemptDecision; window: LearnerCohortWindow }> {
   const window = await cohortWindowForLearner(learnerId);
 
-  // No cohort means nothing to freeze.
-  if (!window.cohortId) {
+  // The demo instance never freezes: an answer is always accepted. Production
+  // stops counting once the cohort's final summary exists (4.4.8, AC-43); no
+  // cohort at all means nothing to freeze either.
+  if (!gatesEnforced() || !window.cohortId) {
     return {
       decision: { accepted: true, countedAsLate: false },
       window,

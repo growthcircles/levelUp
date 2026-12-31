@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { CSSProperties } from "react";
 
 /**
  * Reset demo progress from the profile page (owner decision, Dec 2026).
@@ -9,7 +10,7 @@ import { useState } from "react";
  * returns to the course introduction. Seeded leaderboard colleagues are not
  * affected.
  */
-export function DemoResetProfile() {
+export function DemoResetProfile({ hue = 220 }: { hue?: number }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -38,7 +39,10 @@ export function DemoResetProfile() {
   }
 
   return (
-    <section className="card card-flat">
+    <section
+      className="card welcome-card has-art"
+      style={{ "--tile-hue": String(hue) } as unknown as CSSProperties}
+    >
       <h2>Reset demo progress</h2>
       <p className="muted">
         Clears this learner&apos;s progress (answers, points, streak, missions, TRY

@@ -41,7 +41,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   // Ownership: the DailyChallenge must belong to this learner.
   const { data: DailyChallenge } = await db
     .from("DailyChallenges")
-    .select("id, learner_id, local_date, status, is_baseline")
+    .select("id, learner_id, local_date, status, is_baseline, programme_id")
     .eq("id", DailyChallengeId)
     .maybeSingle();
 
@@ -50,6 +50,9 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const alreadyComplete = DailyChallenge.status === "completed";
+  // Every point award is attributed to the challenge's programme, so the
+  // leaderboard can show a per-course board.
+  const programmeId = (DailyChallenge.programme_id as string | null) ?? null;
 
   const { data: attempts } = await db
     .from("attempts")
@@ -99,6 +102,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       learner_id: learner.learnerId,
       source_type: "DailyChallenge_complete",
       source_id: DailyChallengeId,
+      programme_id: programmeId,
       base_points: POINT_RULES.DailyChallengeComplete,
     });
     if (!DailyChallengeLedgerError) awardedBurstPoints = POINT_RULES.DailyChallengeComplete;
@@ -111,6 +115,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           learner_id: learner.learnerId,
           source_type: "correct" as const,
           source_id: a.id as string,
+          programme_id: programmeId,
           base_points: POINT_RULES.correctAnswer,
         })),
       );
@@ -127,6 +132,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           learner_id: learner.learnerId,
           source_type: "confident_first" as const,
           source_id: a.id as string,
+          programme_id: programmeId,
           base_points: POINT_RULES.confidentFirstAttempt,
         })),
       );
@@ -181,6 +187,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           learner_id: learner.learnerId,
           source_type: "streak_day",
           source_id: DailyChallengeId,
+          programme_id: programmeId,
           base_points: POINT_RULES.dailyActive,
         });
       }

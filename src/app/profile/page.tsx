@@ -1,13 +1,16 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { currentLearner, localDateIn } from "../../lib/auth/session.ts";
 import { learnerHeaderProps } from "../../lib/auth/header-props.ts";
 import { loadLearnerHome } from "../../lib/services/learner-home.ts";
+import { BRAND_TEAL_HUE } from "../../lib/design/brand.ts";
 import { AppHeader } from "../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../components/learner/BottomNav.tsx";
 import { SignOutButton } from "../../components/learner/SignOutButton.tsx";
 import { DemoResetProfile } from "../../components/learner/DemoResetProfile.tsx";
+import { isDemoInstance } from "../../lib/config/instance.ts";
 import { ProfilePhoto } from "../../components/learner/ProfilePhoto.tsx";
 import { SignOutIcon } from "../../components/ui/Icons.tsx";
 import { createServiceClient } from "../../lib/supabase/service.ts";
@@ -24,10 +27,11 @@ export default async function ProfilePage() {
   const learner = await currentLearner();
   if (!learner) redirect("/login");
 
-  const home = await loadLearnerHome(
-    learner.learnerId,
-    localDateIn(learner.timezone),
-  );
+  const today = localDateIn(learner.timezone);
+  const home = await loadLearnerHome(learner.learnerId, today);
+  // Common pages carry the brand teal, not a course use-case hue.
+  const hue = BRAND_TEAL_HUE;
+  const artStyle = { "--tile-hue": String(hue) } as unknown as CSSProperties;
 
   const db = createServiceClient();
   const { data: row } = await db
@@ -66,7 +70,7 @@ export default async function ProfilePage() {
 
         {/* photo first, because it is the one thing a learner changes about
             themselves rather than reads */}
-        <section className="card card-flat">
+        <section className="card welcome-card has-art" style={artStyle}>
           <ProfilePhoto
             fullName={fullName}
             displayName={displayName}
@@ -75,7 +79,7 @@ export default async function ProfilePage() {
           />
         </section>
 
-        <section className="card card-flat">
+        <section className="card welcome-card has-art" style={artStyle}>
           <h2>How to use this app</h2>
           <p className="muted">
             Open the short guide again to see how the daily questions, confidence
@@ -86,9 +90,9 @@ export default async function ProfilePage() {
           </Link>
         </section>
 
-        <DemoResetProfile />
+        {isDemoInstance() ? <DemoResetProfile hue={hue} /> : null}
 
-        <section className="card card-flat">
+        <section className="card welcome-card has-art" style={artStyle}>
           <div className="card-head-icon">
             <h2>Sign out</h2>
             <span className="head-icon" style={{ color: "var(--red-deep)" }}>

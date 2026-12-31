@@ -1,5 +1,6 @@
 import "server-only";
 
+import { gatesEnforced } from "../config/instance.ts";
 import { addDays, isWorkingDay, weekStartOf } from "../domain/calendar.ts";
 import { levelProgress, type LevelProgress } from "../domain/levels.ts";
 import { createServiceClient } from "../supabase/service.ts";
@@ -80,6 +81,8 @@ export interface LearnerHome {
     seen: number;
     mastered: number;
     progress: number;
+    /** No questions yet: the topic is kept inactive and shown as "Coming soon". */
+    inactive: boolean;
   }>;
 
   totals: {
@@ -339,8 +342,12 @@ export async function loadLearnerHome(
   const missionsTotal = missionsTotalResult.count ?? 0;
 
   // ---- today's DailyChallenge (one per course, so match this programme)
+  // The demo instance is gate-free: a finished day never shows "done for today",
+  // so the hub keeps offering Begin. Production keeps the once-per-day gate.
   const todayBursts = todayBurstResult.data ?? [];
-  const DailyChallengeDoneToday = todayBursts.some(
+  const DailyChallengeDoneToday =
+    gatesEnforced() &&
+    todayBursts.some(
     (b) =>
       b.status === "completed" &&
       (!programmeId || (b.programme_id as string) === programmeId),
@@ -417,19 +424,54 @@ export async function loadLearnerHome(
   // learner's question states. One round instead of two.
   let stages: LearnerHome["stages"] = [];
   if (programmeId && topics && topics.length > 0) {
-    const [questionsResult, statesResult] = await Promise.all([
-      db
-        .from("questions")
-        .select("id, topic_id")
-        .eq("programme_id", programmeId),
-      db
-        .from("question_states")
-        .select("question_id, rung, times_seen")
-        .eq("learner_id", learnerId),
-    ]);
+    const stageTopicIds = topics.map((t) => t.id as string);
+    const [questionsResult, statesResult, subtopicsResult, activitiesResult, tryResult] =
+      await Promise.all([
+        db
+          .from("questions")
+          .select("id, topic_id")
+          .eq("programme_id", programmeId),
+        db
+          .from("question_states")
+          .select("question_id, rung, times_seen")
+          .eq("learner_id", learnerId),
+        db
+          .from("subtopics")
+          .select("id, topic_id")
+          .in("topic_id", stageTopicIds),
+        db
+          .from("activities")
+          .select("id, subtopic_id")
+          .eq("programme_id", programmeId)
+          .eq("kind", "try")
+          .eq("status", "published"),
+        db
+          .from("try_submissions")
+          .select("activity_id")
+          .eq("learner_id", learnerId),
+      ]);
 
     const questions = questionsResult.data;
     const states = statesResult.data;
+
+    // Onboarding weeks have no quiz questions: their TRY tasks are the progress.
+    const subtopicIdsByTopic = new Map<string, string[]>();
+    for (const s of subtopicsResult.data ?? []) {
+      const topicId = s.topic_id as string;
+      const list = subtopicIdsByTopic.get(topicId);
+      if (list) list.push(s.id as string);
+      else subtopicIdsByTopic.set(topicId, [s.id as string]);
+    }
+    const tryIdsBySubtopic = new Map<string, string[]>();
+    for (const a of activitiesResult.data ?? []) {
+      if (!a.subtopic_id) continue;
+      const list = tryIdsBySubtopic.get(a.subtopic_id as string);
+      if (list) list.push(a.id as string);
+      else tryIdsBySubtopic.set(a.subtopic_id as string, [a.id as string]);
+    }
+    const doneTryIds = new Set(
+      (tryResult.data ?? []).map((r) => r.activity_id as string),
+    );
 
     const stateByQuestion = new Map(
       (states ?? []).map((s) => [s.question_id as string, s]),
@@ -446,6 +488,20 @@ export async function loadLearnerHome(
 
     stages = topics.map((topic) => {
       const ids = byTopic.get(topic.id as string) ?? [];
+      if (ids.length === 0) {
+        const subIds = subtopicIdsByTopic.get(topic.id as string) ?? [];
+        const tryIds = subIds.flatMap((subId) => tryIdsBySubtopic.get(subId) ?? []);
+        const done = tryIds.filter((id) => doneTryIds.has(id)).length;
+        return {
+          id: topic.id as string,
+          name: topic.name as string,
+          questions: tryIds.length,
+          seen: done,
+          mastered: done,
+          progress: tryIds.length === 0 ? 0 : done / tryIds.length,
+          inactive: tryIds.length === 0,
+        };
+      }
       let seen = 0;
       let masteredCount = 0;
       for (const id of ids) {
@@ -460,7 +516,8 @@ export async function loadLearnerHome(
         questions: ids.length,
         seen,
         mastered: masteredCount,
-        progress: ids.length === 0 ? 0 : masteredCount / ids.length,
+        progress: masteredCount / ids.length,
+        inactive: false,
       };
     });
   }

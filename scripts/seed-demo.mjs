@@ -238,7 +238,7 @@ if (!programme) {
     .from("programmes")
     .insert({
       name: "Essentials of Merchandising",
-      description: "Managing Our Shelves, Managing Our Stocks, Managing Promotions, Managing Relationships.",
+      description: "Managing Our Products, Managing Our Stocks, Managing Promotions, Managing Relationships.",
       DailyChallenge_size: 8,
       length_days: 10,
       max_missions: 4,
@@ -254,7 +254,7 @@ if (!programme) {
   programme = created;
 
   const topicNames = [
-    "Managing Our Shelves",
+    "Managing Our Products",
     "Managing Our Stocks",
     "Managing Promotions",
     "Managing Relationships",
@@ -269,7 +269,7 @@ if (!programme) {
     topicIds.push(topic.id);
   }
 
-  // Subtopics under the first lesson ("Managing Our Shelves").
+  // Subtopics under the first lesson ("Managing Our Products").
   // Only "Protecting Our Shelf Space" is fully built; the others are placeholders.
   const subtopicNames = [
     "Protecting Our Shelf Space",

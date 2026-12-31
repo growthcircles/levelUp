@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 
 import { ArrowInlineIcon } from "../../../../components/ui/Icons.tsx";
+
+  import { USE_CASE_ART } from "../../../../lib/content/usecase-catalogue.ts";
 import { introVideoSource } from "../../../../lib/content/demo-course.ts";
 
 /**
@@ -23,6 +26,11 @@ export function VideoIntro({
   mode?: "forward" | "rewind";
 }) {
   const isRewind = mode === "rewind";
+
+  const { hue } = USE_CASE_ART[isRewind ? "LevelUp Rewind" : "LevelUp Forward"];
+
+  const badge = isRewind ? "LevelUp Rewind" : "LevelUp Forward";
+  
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoEnded, setVideoEnded] = useState(false);
   const source = introVideoSource();
@@ -50,7 +58,8 @@ export function VideoIntro({
   };
 
   return (
-    <section className="card welcome-card">
+    <section className="card welcome-card has-art"
+               style={{ "--tile-hue": String(hue) } as unknown as CSSProperties}>
       <p className="video-warning italic">
         In case you are viewing this in a public or work place, ensure you
         are wearing earphones.

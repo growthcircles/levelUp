@@ -4,6 +4,7 @@ import { currentAdmin, type CurrentAdmin } from "../../lib/auth/admin.ts";
 import { isAllowed, type Capability } from "../../lib/domain/permissions.ts";
 import { createServiceClient } from "../../lib/supabase/service.ts";
 import { DemoResetButton } from "../../components/admin/DemoResetButton.tsx";
+import { isDemoInstance } from "../../lib/config/instance.ts";
 
 interface OrgRow {
   id: string;
@@ -174,7 +175,7 @@ export default async function AdminDashboard() {
         ))
       )}
 
-      <DemoResetButton />
+      {isDemoInstance() ? <DemoResetButton /> : null}
 
       <p className="muted">
         Customer facing reports carry no learner names. Level, points and streak

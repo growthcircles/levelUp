@@ -17,7 +17,7 @@ export function BottomNav({
   current,
   courseId,
 }: {
-  current: "home" | "missions" | "progress" | "leaderboard" | "profile";
+  current: "home" | "missions" | "scenarios" | "leaderboard" | "profile";
   /**
    * The course the learner is currently viewing, when the page is course scoped.
    * Carried into the Missions link so switching screens does not silently switch
@@ -26,7 +26,7 @@ export function BottomNav({
   courseId?: string;
 }) {
   const items: Array<{
-    key: "home" | "progress" | "leaderboard" | "profile";
+    key: "home" | "scenarios" | "leaderboard" | "profile";
     href: string;
     label: string;
     icon: AppIconName;
@@ -38,9 +38,9 @@ export function BottomNav({
       icon: "today",
     },
     {
-      key: "progress",
-      href: "/progress",
-      label: "Progress",
+      key: "scenarios",
+      href: "/scenarios",
+      label: "Scenarios",
       icon: "progress",
     },
     {
@@ -64,7 +64,7 @@ export function BottomNav({
             aria-current={active ? "page" : undefined}
           >
             <span className="nav-icon">
-              <AppIcon name={icon} size={24} dimmed={!active} priority />
+              <AppIcon name={icon} size={32} dimmed={!active} priority />
             </span>
             <span className="nav-label">{label}</span>
           </Link>

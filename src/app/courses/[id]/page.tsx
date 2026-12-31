@@ -1,14 +1,22 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import type { CSSProperties } from "react";
 
 import { currentLearner, localDateIn } from "../../../lib/auth/session.ts";
+import { gatesEnforced } from "../../../lib/config/instance.ts";
 import { loadLearnerHome } from "../../../lib/services/learner-home.ts";
 import { listLearnerCourses } from "../../../lib/services/learner-courses.ts";
 import { hasShowSubmission, hasTrySubmission, loadActivities } from "../../../lib/services/activities.ts";
+import { loadLessonProgress } from "../../../lib/services/learner-lessons.ts";
+import { isSprintCourse } from "../../../lib/content/sprint-course.ts";
+import { isOnboardCourse, weekContentFor } from "../../../lib/content/onboard-course.ts";
+import { USE_CASE_ART } from "../../../lib/content/usecase-catalogue.ts";
+import { loadWeeklyCheckIn } from "../../../lib/services/reflections.ts";
 import { learnerHeaderProps } from "../../../lib/auth/header-props.ts";
 import { AppHeader } from "../../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../../components/learner/BottomNav.tsx";
 import { TodayView } from "../../../components/learner/TodayView.tsx";
+import { WeeklyCheckIn } from "../../../components/learner/WeeklyCheckIn.tsx";
 import { ArrowLeftInlineIcon, PinIcon } from "../../../components/ui/Icons.tsx";
 
 /**
@@ -57,16 +65,59 @@ export default async function CoursePage({
 
   const activities = await loadActivities(id);
 
-  // The TRY and the SHOW are steps on the path, not optional side quests
-  // (owner review, Dec 2026): the SHOW stays locked until the TRY is done.
-  const tryActivity = activities.find((a) => a.kind === "try");
-  const showActivity = activities.find((a) => a.kind === "show");
-  const tryDone = tryActivity
-    ? await hasTrySubmission(learner.learnerId, tryActivity.id)
-    : false;
-  const showDone = showActivity
-    ? await hasShowSubmission(learner.learnerId, showActivity.id)
-    : false;
+  // LevelUp Sprint is image-only: the day's work is a topic screen (picture +
+  // explanation) followed by the questions, so Begin goes to the lesson page
+  // instead of straight to the DailyChallenge runner, and no video shows.
+  const imageOnly = isSprintCourse(home.programmeName ?? undefined);
+  // LevelUp Onboard: the journey is weekly lessons (WATCH → LEARN → TRY →
+  // check-in), so Begin opens the current week's lesson and the hub carries
+  // the weekly check-in card.
+  const onboard = isOnboardCourse(home.programmeName ?? undefined);
+  const progress =
+    imageOnly || onboard ? await loadLessonProgress(learner.learnerId, id) : null;
+  const activeLessons = progress?.lessons.filter((l) => !l.inactive) ?? [];
+  const currentLesson =
+    activeLessons.find((l) => !l.completed) ?? activeLessons[0] ?? null;
+  let beginHref: string | undefined;
+  if ((imageOnly || onboard) && currentLesson) {
+    beginHref = `/courses/${id}/lessons/${currentLesson.id}`;
+  }
+  const weekContent = onboard ? weekContentFor(currentLesson?.name) : null;
+  const weeklyCheckIn =
+    onboard && currentLesson
+      ? await loadWeeklyCheckIn(learner.learnerId, id, today)
+      : null;
+
+  // TRY and SHOW are steps on the path, not optional side quests (owner
+  // review, Dec 2026): each SHOW is locked until the TRY of the same week
+  // (subtopic) is done. Every activity card is tracked by its own id.
+  const tryDoneById = new Map<string, boolean>();
+  const showDoneById = new Map<string, boolean>();
+  const tryDoneBySubtopic = new Map<string, boolean>();
+  for (const activity of activities) {
+    if (activity.kind === "try") {
+      const done = await hasTrySubmission(learner.learnerId, activity.id);
+      tryDoneById.set(activity.id, done);
+      if (activity.subtopicId) tryDoneBySubtopic.set(activity.subtopicId, done);
+    } else {
+      showDoneById.set(
+        activity.id,
+        await hasShowSubmission(learner.learnerId, activity.id),
+      );
+    }
+  }
+
+  // Landing-card hue for the hub's cards: Onboard and Sprint use their own
+  // badge hue; ordinary courses use their mode's (Forward 6 / Rewind 183).
+  const { hue } = USE_CASE_ART[
+    onboard
+      ? "LevelUp Onboard"
+      : imageOnly
+        ? "LevelUp Sprint"
+        : course.mode === "rewind"
+          ? "LevelUp Rewind"
+          : "LevelUp Forward"
+  ];
   const place = [home.storeName].filter(Boolean).join(" • ");
 
   return (
@@ -87,20 +138,42 @@ export default async function CoursePage({
           {home.firstName}
         </h1>
 
-        <TodayView home={home} courseId={id} now={new Date()} />
+        <TodayView
+          home={home}
+          courseId={id}
+          now={new Date()}
+          beginHref={beginHref}
+          imageOnly={imageOnly}
+          onboard={onboard}
+          mode={course.mode}
+        />
 
         {activities.map((activity) => {
           const isTry = activity.kind === "try";
-          const done = isTry ? tryDone : showDone;
-          const locked = !isTry && !tryDone;
+          // The end-of-journey SHOW on an onboarding course is its capstone.
+          const isCapstone =
+            !isTry && activity.title.toLowerCase().startsWith("capstone");
+          const done = isTry
+            ? (tryDoneById.get(activity.id) ?? false)
+            : (showDoneById.get(activity.id) ?? false);
+          const pairedTryDone = activity.subtopicId
+            ? (tryDoneBySubtopic.get(activity.subtopicId) ?? true)
+            : true;
+          const locked = gatesEnforced() && !isTry && !pairedTryDone;
           return (
             <section
               key={activity.id}
-              className="card card-flat"
-              style={{ padding: "14px 18px", marginTop: 14 }}
+              className="card welcome-card has-art"
+              style={
+                {
+                  padding: "14px 18px",
+                  marginTop: 14,
+                  "--tile-hue": String(hue),
+                } as unknown as CSSProperties
+              }
             >
               <p className="eyebrow">
-                {isTry ? "TRY" : "SHOW"} ·{" "}
+                {isTry ? "TRY" : isCapstone ? "CAPSTONE" : "SHOW"} ·{" "}
                 {locked ? "LOCKED" : done ? "COMPLETED" : "REQUIRED"}
               </p>
               <h2 style={{ fontSize: "var(--text-base)", marginBottom: 6 }}>
@@ -116,7 +189,7 @@ export default async function CoursePage({
               ) : (
                 <Link
                   className="btn btn-secondary"
-                  href={`/courses/${id}/${activity.kind}`}
+                  href={`/courses/${id}/${activity.kind}?activity=${activity.id}`}
                 >
                   {done
                     ? isTry
@@ -131,17 +204,37 @@ export default async function CoursePage({
           );
         })}
 
-        <section className="card card-flat" style={{ padding: "14px 18px", marginTop: 14 }}>
-          <h2 style={{ fontSize: "var(--text-base)", marginBottom: 6 }}>
-            Post-course assessment
-          </h2>
-          <p className="muted" style={{ marginBottom: 10 }}>
-            Five quick questions to see what you remember after the lesson.
-          </p>
-          <Link className="btn btn-secondary" href={`/courses/${id}/post-assessment`}>
-            Start the post-course assessment
-          </Link>
-        </section>
+        {onboard && currentLesson && weekContent ? (
+          <WeeklyCheckIn
+            courseId={id}
+            weekLabel={currentLesson.name}
+            survey={weekContent.survey}
+            savedBody={weeklyCheckIn?.body ?? ""}
+          />
+        ) : null}
+
+        {!imageOnly && !onboard && course.mode !== "rewind" ? (
+          <section
+            className="card welcome-card has-art"
+            style={
+              {
+                padding: "14px 18px",
+                marginTop: 14,
+                "--tile-hue": String(hue),
+              } as unknown as CSSProperties
+            }
+          >
+            <h2 style={{ fontSize: "var(--text-base)", marginBottom: 6 }}>
+              Post-course assessment
+            </h2>
+            <p className="muted" style={{ marginBottom: 10 }}>
+              Five quick questions to see what you remember after the lesson.
+            </p>
+            <Link className="btn btn-secondary" href={`/courses/${id}/post-assessment`}>
+              Start the post-course assessment
+            </Link>
+          </section>
+        ) : null}
       </main>
       <BottomNav current="home" courseId={id} />
     </>

@@ -6,6 +6,7 @@ import { createClient } from "../../../../lib/supabase/server.ts";
 import { createServiceClient } from "../../../../lib/supabase/service.ts";
 import { LIMITS, rateLimit } from "../../../../lib/auth/rate-limit.ts";
 import { normaliseForOrg } from "../../../../lib/auth/phones.ts";
+import { isDemoInstance } from "../../../../lib/config/instance.ts";
 
 /**
  * One tap entry into the seeded demo learner.
@@ -23,7 +24,7 @@ import { normaliseForOrg } from "../../../../lib/auth/phones.ts";
  * still checked by Supabase.
  */
 export async function POST(request: Request): Promise<NextResponse> {
-  if (process.env.DEMO_LOGIN_ENABLED !== "1") {
+  if (!isDemoInstance() || process.env.DEMO_LOGIN_ENABLED !== "1") {
     return NextResponse.json({ error: "Demo sign in is not available." }, { status: 404 });
   }
 

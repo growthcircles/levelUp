@@ -5,33 +5,36 @@
    No webfont is loaded: the learner bundle budget is 300 KB compressed. */
 
 :root {
+  /* OLED black theme: the canvas is true #000 so background pixels stay off
+     on OLED screens. Surfaces sit a shade above it; text and accents are
+     inverted to light tones. */
   --teal: #13989b;          /* graphics, bars, large figures */
   --teal-fill: #0e8386;     /* button fill: white clears 4.56 on it */
-  --teal-deep: #0e7b7e;     /* text and links: 5.06 on white */
-  --teal-tint: #ecf7f7;
-  --teal-step-2: #b9e2e3;
-  --teal-step-3: #7fcdce;
+  --teal-deep: #5fd6d9;     /* text and links on the black theme */
+  --teal-tint: #0d2a2d;
+  --teal-step-2: #29696c;
+  --teal-step-3: #2f8d8f;
 
   --orange: #f5820f;        /* fill only, always with navy-deep text */
-  --orange-deep: #ad580e;   /* the orange that may carry small text */
-  --orange-tint: #fef4e9;
+  --orange-deep: #ffb168;   /* small orange text on the black theme */
+  --orange-tint: #33230f;
 
   --red: #e52420;           /* fill only, white clears 4.56 */
-  --red-deep: #d52420;
-  --red-tint: #fdf0ef;
+  --red-deep: #ff7b76;
+  --red-tint: #3a1618;
 
   --grey-brand: #4c5151;
 
-  --navy: #204058;
-  --navy-deep: #172f44;
-  --ink: #2e3a42;
-  --ink-soft: #566470;
+  --navy: #e9f1f7;          /* headings on the black theme */
+  --navy-deep: #172f44;     /* dark fills: admin bar, text on warm fills */
+  --ink: #e8eef2;
+  --ink-soft: #9aa8b2;
   --ink-solid: #000000;   /* label on a saturated warm fill: 4.60 minimum */
 
-  --surface: #ffffff;
-  --canvas: #f4f7f9;
-  --line: #dce3e6;
-  --line-strong: #7e8b90;
+  --surface: #0e1418;
+  --canvas: #000000;
+  --line: #1f2a31;
+  --line-strong: #5a6a73;
 
   --radius-sm: 8px;
   --radius: 16px;
@@ -435,10 +438,10 @@ strong {
      everywhere without leaning on the large-text exemption. */
   background: linear-gradient(95deg, #f59b1b 0%, #ef6b2a 55%, #e52420 100%);
   color: var(--ink-solid);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: 750;
   border-radius: var(--radius);
-  padding: 15px 18px;
+  padding: 11px 16px;
   box-shadow: 0 6px 18px rgba(229, 36, 32, 0.28);
   display: inline-flex;
   align-items: center;
@@ -461,8 +464,8 @@ strong {
 
 .btn-gradient-sm {
   width: auto;
-  font-size: var(--text-base);
-  padding: 11px 18px;
+  font-size: var(--text-sm);
+  padding: 8px 14px;
   border-radius: var(--radius-sm);
 }
 
@@ -594,7 +597,7 @@ strong {
   font: inherit;
   font-size: var(--text-base);
   font-weight: 650;
-  padding: 13px 18px;
+  padding: 10px 16px;
   border-radius: var(--radius);
   border: 1px solid transparent;
   cursor: pointer;
@@ -611,7 +614,7 @@ strong {
   background: var(--teal-fill);
   color: #ffffff;
   width: 100%;
-  font-size: 17px;
+  font-size: var(--text-base);
   box-shadow: 0 2px 8px rgba(14, 131, 134, 0.28);
 }
 
@@ -644,7 +647,7 @@ strong {
   background: var(--orange);
   color: var(--navy-deep);
   width: 100%;
-  font-size: 17px;
+  font-size: var(--text-base);
   box-shadow: 0 2px 8px rgba(245, 130, 15, 0.3);
 }
 
@@ -685,8 +688,8 @@ strong {
 
 .btn-compact {
   width: auto;
-  font-size: var(--text-base);
-  padding: 10px 16px;
+  font-size: var(--text-sm);
+  padding: 8px 14px;
 }
 
 /* -------------------------------------------------------- chips/stats */
@@ -789,12 +792,12 @@ strong {
 .option {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   font: inherit;
   font-size: var(--text-base);
   text-align: left;
-  padding: 15px;
+  padding: 11px 12px;
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--surface);
@@ -803,10 +806,13 @@ strong {
   transition: border-color 120ms ease, background 120ms ease;
 }
 
+/* Base option hover: subtle lift + border change, visible on light backgrounds */
 .option:hover:not(:disabled),
 .option:focus-visible {
-  border-color: var(--teal-deep);
-  background: var(--teal-tint);
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 12px rgba(76, 81, 81, 0.18);
+  transform: translateY(-1px);
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
 
 .option:disabled {
@@ -824,8 +830,8 @@ strong {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 8px;
   background: var(--teal-tint);
   color: var(--teal-deep);
@@ -853,7 +859,7 @@ strong {
   gap: 4px;
   flex: 1 1 0;
   min-width: 0;
-  padding: 14px 10px;
+  padding: 10px 8px;
 }
 
 .btn-confirm:hover,
@@ -1088,6 +1094,26 @@ textarea {
   color: var(--teal-deep);
 }
 
+/* A topic with no content yet: kept inactive, never "current". */
+.stage.is-inactive .stage-dot {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+
+.stage.is-inactive .stage-name {
+  color: var(--ink-soft);
+  opacity: 0.75;
+}
+
+.stage-soon {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
 /* ---------------------------------------------------------- lessons */
 
 .lesson-list {
@@ -1107,6 +1133,20 @@ textarea {
   border-radius: 16px;
   border: 1.5px solid var(--teal-step-2);
   background: var(--surface);
+}
+
+/* The row's content is wrapped in a link (or a div when locked) so the whole
+   row is tappable. The flex layout has to live on that wrapper too, or the
+   index chip, name/meta and status stack vertically and the row grows tall. */
+.lesson-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
 }
 
 /* Topics other than the first are greyed out until they are unlocked. */
@@ -1723,7 +1763,7 @@ body {
 .opt-card {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   width: 100%;
   text-align: left;
   font: inherit;
@@ -1732,20 +1772,24 @@ body {
   background: var(--surface);
   border: 2px solid var(--line-strong);
   border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 12px;
+  padding: 11px 13px;
+  margin-bottom: 10px;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease,
     transform 80ms ease;
 }
 
+/* Base opt-card hover: subtle lift + border change, visible on light backgrounds */
 .opt-card:hover:not(:disabled),
 .opt-card:focus-visible {
-  border-color: var(--teal);
-  box-shadow: 0 8px 20px rgba(23, 47, 68, 0.18);
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 12px rgba(76, 81, 81, 0.18);
   transform: translateY(-1px);
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
+
+/* On dark welcome cards (has-art) the white border + lift was already added above; keep this base for all other screens */
 
 .opt-card:active:not(:disabled) {
   transform: translateY(1px);
@@ -1766,8 +1810,8 @@ body {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--canvas);
   border: 1px solid var(--line);
@@ -1882,7 +1926,7 @@ body {
   font: inherit;
   font-size: var(--text-base);
   font-weight: 700;
-  padding: 10px 18px;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 2px solid var(--line-strong);
   background: var(--surface);
@@ -1891,9 +1935,12 @@ body {
   box-shadow: var(--shadow-sm);
 }
 
-.word-chip:hover:not(:disabled),
+.word-chip:not(:disabled):hover,
 .word-chip:focus-visible {
-  border-color: var(--teal);
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 12px rgba(76, 81, 81, 0.18);
+  transform: translateY(-1px);
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
 
 .word-chip.is-used {
@@ -1919,9 +1966,9 @@ body {
 .order-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  padding: 12px;
+  padding: 10px;
   border: 2px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--surface);
@@ -1933,9 +1980,12 @@ body {
   transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
 }
 
-.order-row:hover:not(:disabled),
+.order-row:not(:disabled):hover,
 .order-row:focus-visible {
-  border-color: var(--teal);
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 12px rgba(76, 81, 81, 0.18);
+  transform: translateY(-1px);
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
 
 .order-row.is-ranked {
@@ -1952,8 +2002,8 @@ body {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: 2px dashed var(--line-strong);
   background: var(--canvas);
@@ -1999,8 +2049,10 @@ body {
 .course-tile-resume {
   font-size: 11px;
   font-weight: 650;
-  color: rgba(255, 255, 255, 0.92);
-  margin-top: 2px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.95);
+  margin-top: 0;
+  text-shadow: 0 1px 2px rgba(10, 14, 24, 0.5);
 }
 
 /* The four lesson components on the lesson intro page (owner-approved copy). */
@@ -2051,7 +2103,7 @@ body {
   cursor: pointer;
   border-radius: var(--radius);
   border: 1.5px solid transparent;
-  padding: 16px 10px;
+  padding: 11px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2065,7 +2117,7 @@ body {
 }
 
 .conf-card strong {
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 750;
   color: var(--navy);
 }
@@ -2079,7 +2131,7 @@ body {
 .conf-icon {
   display: grid;
   place-items: center;
-  height: 34px;
+  height: 28px;
   margin-bottom: 2px;
 }
 
@@ -2297,7 +2349,7 @@ body {
   background: var(--surface);
   border: 1.5px solid var(--line-strong);
   border-radius: 999px;
-  padding: 12px 22px;
+  padding: 9px 16px;
   cursor: pointer;
   margin-top: 12px;
 }
@@ -2718,9 +2770,9 @@ body {
 .nav-icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 28px;
-  border-radius: 11px;
+  width: 54px;
+  height: 36px;
+  border-radius: 13px;
   transition: background 120ms ease;
 }
 
@@ -2915,35 +2967,72 @@ body {
 
 .course-tile {
   position: relative;
+  /* Stacking context so the artwork and scrim layers (::before / ::after,
+     z-index -2 / -1) sit above the tile's own background colour but below the
+     badge, title and progress bar. */
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  min-height: 138px;
-  padding: 12px 10px;
+  min-height: 150px;
+  padding: 10px 12px 12px;
   border-radius: var(--radius-lg);
   color: #ffffff;
   text-decoration: none;
   text-align: center;
   box-shadow: var(--shadow-sm);
+  background-color: hsl(var(--tile-hue, 220) 55% 28%);
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
-/* Path badge: semi-transparent so the tile's hue shows through, centred on the
-   tile so it reads as part of the card rather than a corner sticker. */
-.course-tile-path {
+/* Full-bleed artwork as its own layer, dimmed by a real filter so the white
+   text stays readable over the bright parts of every picture. The home page
+   passes the art in as the --tile-art custom property. */
+.course-tile.has-art::before {
+  content: "";
   position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 16px);
+  inset: 0;
+  z-index: -2;
+  background-image: var(--tile-art);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: brightness(0.62) saturate(1.05);
+}
+
+/* A second, gradient layer above the dimmed art: a little shade at the top
+   for the badge and a stronger one at the bottom for the title and progress
+   bar. */
+.course-tile.has-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 24, 0.34) 0%,
+    rgba(10, 14, 24, 0.16) 34%,
+    rgba(10, 14, 24, 0.5) 62%,
+    rgba(10, 14, 24, 0.8) 100%
+  );
+}
+
+/* Path badge: semi-transparent so the tile's hue shows through, centred on the
+   tile so it reads as part of the card rather than a corner sticker. It sits
+   in the flow now (it used to be absolutely positioned and overlapped the
+   title once a tile's content grew on a narrow phone screen). */
+.course-tile-path {
+  flex: 0 0 auto;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   color: #ffffff;
   font-size: 9px;
   font-weight: 750;
@@ -2975,12 +3064,14 @@ body {
   overflow-wrap: anywhere;
   word-break: break-word;
   max-width: 100%;
-  /* clear the path badge pinned to the tile's top-right corner */
-  margin-top: 22px;
+  /* Pushed to the bottom of the tile, just above the progress bar, so the
+     title sits over the art's darkened lower band instead of the bright top. */
+  margin-top: auto;
   font-size: var(--text-sm);
   font-weight: 750;
-  line-height: 1.2;
+  line-height: 1.25;
   color: #ffffff;
+  text-shadow: 0 1px 3px rgba(10, 14, 24, 0.55);
 }
 
 .course-tile-progress {
@@ -2988,7 +3079,7 @@ body {
   align-items: center;
   gap: 6px;
   width: 100%;
-  margin-top: auto;
+  margin-top: 2px;
 }
 
 .course-tile-bar {
@@ -3066,6 +3157,646 @@ body {
   margin: 0 0 16px;
 }
 
+/* Course welcome card in the landing-card look: per-card hue + full-bleed
+   gradient artwork, dark gradient scrim, isolated stacking context. Scoped
+   to .has-art so the other welcome cards keep their plain .card look.
+   White text overrides apply because the content sits directly on the
+   dark gradient scrim. */
+.welcome-card.has-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  background-color: hsl(var(--tile-hue, 220) 55% 20%);
+  /* Any unstyled text on the dark scrim defaults to white; the specific
+     selectors below set the translucent supporting tones. */
+  color: #ffffff;
+}
+
+/* Gradient artwork layer (replaces the old JPEG): two hue-tinted radial
+   hot spots over a diagonal linear base, dimmed like the photographic
+   artwork so white text stays readable. */
+.welcome-card.has-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 20% 20%, hsl(var(--tile-hue, 220) 70% 55%) 0%, transparent 60%),
+    radial-gradient(circle at 80% 80%, hsl(var(--tile-hue, 220) 65% 45%) 0%, transparent 60%),
+    linear-gradient(145deg, hsl(var(--tile-hue, 220) 55% 30%) 0%, hsl(var(--tile-hue, 220) 50% 20%) 100%);
+  filter: brightness(0.62) saturate(1.05);
+}
+
+.welcome-card.has-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 24, 0.5) 0%,
+    rgba(10, 14, 24, 0.2) 34%,
+    rgba(10, 14, 24, 0.6) 62%,
+    rgba(10, 14, 24, 0.85) 100%
+  );
+}
+
+/* White text on the card */
+.welcome-card.has-art .welcome-title,
+.welcome-card.has-art .lede,
+.welcome-card.has-art .you-will-learn,
+.welcome-card.has-art .lesson-name {
+  color: #ffffff;
+}
+
+/* Supporting copy: translucent white for hierarchy on the dark card */
+.welcome-card.has-art .lesson-meta,
+.welcome-card.has-art .lesson-status,
+.welcome-card.has-art .lesson-status.is-pending {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Card rows on the dark background: translucent white fills and borders */
+.welcome-card.has-art .lesson-row.has-art {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.welcome-card.has-art .lesson-row.is-current.has-art {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+}
+
+/* Number chip: translucent like its row, white numeral */
+.welcome-card.has-art .lesson-row.has-art .lesson-index {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .lesson-row.is-current.has-art .lesson-index {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+}
+
+.welcome-card.has-art .lesson-row.is-done.has-art .lesson-index {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--navy);
+}
+
+/* Pre-course assessment inside the dark welcome card: white/translucent
+   text and translucent cards so everything reads on the dark scrim. */
+.welcome-card.has-art .eyebrow {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.welcome-card.has-art h2 {
+  color: #ffffff;
+}
+
+.welcome-card.has-art h3 {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .muted {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.welcome-card.has-art p {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.welcome-card.has-art strong {
+  color: #ffffff;
+}
+
+/* Lesson landing card: the "How this lesson works" panel reads as a
+   translucent white panel on the dark scrim instead of a white box. */
+.welcome-card.has-art .lesson-components {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.welcome-card.has-art .lesson-components li {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.welcome-card.has-art .lesson-components li strong {
+  color: #ffffff;
+}
+
+/* Sprint topic screens: explanation bullets are light on the dark card. */
+.welcome-card.has-art .topic-explain {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Question flow inside dark cards (lesson questions, DailyChallenge runner):
+   translucent-white versions of the light-theme controls. */
+.welcome-card.has-art .qtype-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.welcome-card.has-art .qtype-pill.is-multi {
+  background: rgba(245, 130, 15, 0.26);
+  border-color: rgba(255, 176, 96, 0.6);
+  color: #ffd9b0;
+}
+
+.welcome-card.has-art .opt-mark {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .opt-radio.is-on {
+  border-color: #ffffff;
+}
+
+.welcome-card.has-art .opt-radio.is-on::after {
+  background: #ffffff;
+}
+
+.welcome-card.has-art .opt-box.is-on {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.welcome-card.has-art .fill-prompt {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .blank-slot {
+  border-bottom-color: rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .word-chip {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.welcome-card.has-art .word-chip:not(:disabled):hover,
+.welcome-card.has-art .word-chip:focus-visible {
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 20px rgba(255, 255, 255, 0.06);
+}
+
+.welcome-card.has-art .word-chip.is-used {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+.welcome-card.has-art .order-row {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.welcome-card.has-art .order-row:not(:disabled):hover,
+.welcome-card.has-art .order-row:focus-visible {
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 20px rgba(255, 255, 255, 0.06);
+}
+
+.welcome-card.has-art .order-row.is-ranked {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+
+.welcome-card.has-art .order-pos {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .order-row.is-ranked .order-pos {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--navy);
+}
+
+.welcome-card.has-art .order-text {
+  color: #ffffff;
+}
+
+/* Answer feedback on the dark card: keep the correct/wrong signal as a ring,
+   with white/translucent text and icons. */
+.welcome-card.has-art .verdict-right {
+  background: rgba(52, 198, 168, 0.28);
+  color: #7de8d0;
+}
+
+.welcome-card.has-art .verdict-wrong {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .tick {
+  color: #7de8d0;
+}
+
+.welcome-card.has-art .cross {
+  color: #ff8a7a;
+}
+
+.welcome-card.has-art .answer-reveal {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.welcome-card.has-art.feedback-card.is-correct {
+  box-shadow: 0 0 0 3px rgba(52, 198, 168, 0.5);
+}
+
+.welcome-card.has-art.feedback-card.is-wrong {
+  box-shadow: 0 0 0 3px rgba(229, 36, 32, 0.5);
+}
+
+.welcome-card.has-art.card-error {
+  box-shadow: 0 0 0 3px rgba(229, 36, 32, 0.45);
+}
+
+/* Completion stats on the dark card */
+.welcome-card.has-art .stat {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.welcome-card.has-art .stat-earned {
+  background: rgba(245, 130, 15, 0.3);
+}
+
+.welcome-card.has-art .stat-value {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .stat-earned .stat-value {
+  color: #ffd9b0;
+}
+
+.welcome-card.has-art .stat-label {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.welcome-card.has-art .btn-secondary {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .btn-secondary:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.welcome-card.has-art .btn-outline-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .btn-outline-pill:hover,
+.welcome-card.has-art .btn-outline-pill:focus-visible {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Progress, leaderboard and profile on dark cards: the stages strip, weekly
+   standings rows, badge chips and profile details use the same translucent
+   white panels and text as the other landing cards. */
+.welcome-card.has-art .stage-dot {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .stage-dot.is-started {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.welcome-card.has-art .stage-dot.is-done {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--navy);
+}
+
+.welcome-card.has-art .stage-name {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.welcome-card.has-art .stage.is-current .stage-name {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .stage.is-current .stage-dot {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .stage.is-inactive .stage-dot {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: transparent;
+}
+
+.welcome-card.has-art .stage.is-inactive .stage-name {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.welcome-card.has-art .leaderboard-row {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.welcome-card.has-art .leaderboard-row.is-you {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+}
+
+.welcome-card.has-art .leaderboard-row .rank {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.welcome-card.has-art .leaderboard-row .name,
+.welcome-card.has-art .leaderboard-row .points {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .medal {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.welcome-card.has-art .lb-badge {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.welcome-card.has-art .lb-badge-name {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .profile-sub {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: var(--text-sm);
+}
+
+/* TRY and SHOW forms on dark cards: headings, labels, textareas, counters,
+   the photo picker, error lines and inline links read in white/translucent
+   tones instead of the light-theme navy/teal. */
+.welcome-card.has-art h1 {
+  color: #ffffff;
+}
+
+.welcome-card.has-art label {
+  color: #ffffff;
+}
+
+.welcome-card.has-art textarea {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+.welcome-card.has-art textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.welcome-card.has-art textarea:focus {
+  outline-color: rgba(255, 255, 255, 0.7);
+  border-color: #ffffff;
+}
+
+.welcome-card.has-art .char-count,
+.welcome-card.has-art .fine-print {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.welcome-card.has-art .photo-drop {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.welcome-card.has-art .photo-drop:hover,
+.welcome-card.has-art .photo-drop:focus-within {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.welcome-card.has-art .photo-drop-text strong {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .photo-drop-sub {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.welcome-card.has-art .photo-drop-action {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .card-error {
+  background: rgba(229, 36, 32, 0.28);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.welcome-card.has-art a:not(.btn):not(.btn-gradient) {
+  color: #ffffff;
+}
+
+/* Course hub (Today view): the day progress bar and mission meta rows on
+   dark cards read in white/translucent tones. */
+.welcome-card.has-art .level-track-labels {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.welcome-card.has-art .track {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.welcome-card.has-art .track-fill {
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+}
+
+.welcome-card.has-art .track-knob {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--navy);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.welcome-card.has-art .meta {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.welcome-card.has-art .meta-urgent {
+  color: #ffb36b;
+}
+
+.welcome-card.has-art .opt-card {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.welcome-card.has-art .opt-card:disabled {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.welcome-card.has-art .opt-card.is-chosen {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .opt-letter {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+.welcome-card.has-art .opt-card.is-chosen .opt-letter {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--navy);
+}
+
+.welcome-card.has-art .conf-card strong {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .conf-card .conf-hint {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Hover / focus state on dark card: white border instead of teal */
+.welcome-card.has-art .opt-card:hover:not(:disabled),
+.welcome-card.has-art .opt-card:focus-visible {
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 20px rgba(255, 255, 255, 0.06);
+  transform: translateY(-1px);
+}
+
+.welcome-card.has-art .opt-card.is-chosen {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+/* Confidence cards: neutralise the teal/orange tints so nothing reads as
+   teal on the dark card. Chosen state gets a white ring instead of teal. */
+.welcome-card.has-art .conf-certain {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.welcome-card.has-art .conf-certain .conf-icon {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .conf-fairly_sure {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.welcome-card.has-art .conf-fairly_sure .conf-icon {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .conf-not_sure {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.welcome-card.has-art .conf-not_sure .conf-icon {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .conf-card.is-chosen {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+}
+
+/* Hover / focus highlight on confidence cards inside dark welcome cards */
+.welcome-card.has-art .conf-card:not(:disabled):hover,
+.welcome-card.has-art .conf-card:not(:disabled):focus-visible {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+/* Slightly different hover strength per confidence level for visual variety */
+.welcome-card.has-art .conf-certain:not(:disabled):hover,
+.welcome-card.has-art .conf-certain:not(:disabled):focus-visible {
+  background: rgba(255, 255, 255, 0.32);
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.welcome-card.has-art .conf-fairly_sure:not(:disabled):hover,
+.welcome-card.has-art .conf-fairly_sure:not(:disabled):focus-visible {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.welcome-card.has-art .conf-not_sure:not(:disabled):hover,
+.welcome-card.has-art .conf-not_sure:not(:disabled):focus-visible {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Base confidence card hover for light backgrounds (DailyChallengeRunner etc):
+   keep the level's tint, strengthen the border, lift the card. */
+.conf-card:not(:disabled):hover,
+.conf-card:not(:disabled):focus-visible {
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 12px rgba(76, 81, 81, 0.18);
+  transform: translateY(-1px);
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+/* Per-level stronger border on hover */
+.conf-certain:not(:disabled):hover,
+.conf-certain:not(:disabled):focus-visible {
+  border-color: var(--teal-deep);
+}
+
+.conf-fairly_sure:not(:disabled):hover,
+.conf-fairly_sure:not(:disabled):focus-visible {
+  border-color: var(--teal);
+}
+
+.conf-not_sure:not(:disabled):hover,
+.conf-not_sure:not(:disabled):focus-visible {
+  border-color: #f0b878;
+}
+
+/* Video intro page inside the dark welcome card: its copy overrides the
+   dark-on-light base text styles with white/translucent white. */
+.welcome-card.has-art .video-warning {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.welcome-card.has-art .video-title {
+  color: #ffffff;
+}
+
+.welcome-card.has-art .muted.welcome-note {
+  color: rgba(255, 255, 255, 0.72);
+}
+
 /* The course introduction clip, and any teaching-card video. A phone is not a
    cinema: keep the 16:9 frame, cap the height so the start button stays in
    view, and let it fill the card. The black plate holds the frame before the
@@ -3105,6 +3836,31 @@ body {
   height: 100%;
   border: 0;
   object-fit: contain;
+}
+
+/* Image-only topic screens (LevelUp Sprint): one full-width illustration with
+   the explanation above it, capped so the Continue button stays in view. */
+.topic-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  object-fit: cover;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin: 6px 0 16px;
+}
+
+/* Explanation bullets for image-only topic screens (LevelUp Sprint). */
+.topic-explain {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.topic-explain li + li {
+  margin-top: 6px;
 }
 
 /* ================================================================
@@ -3178,6 +3934,21 @@ body {
 /* ================================================================
    Leaderboard, 5.8
    ================================================================ */
+
+/* Course picker for the per-course board: only the learner's own courses.
+   The select itself takes the shared form styling. */
+.lb-course-picker {
+  display: block;
+  margin: 0 0 16px;
+}
+
+.lb-course-label {
+  display: block;
+  margin: 0 0 5px;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--navy);
+}
 
 .leaderboard-list {
   list-style: none;
@@ -3338,7 +4109,7 @@ body {
 
 .fine-print a,
 .install-body a,
-.card a:not(.btn):not(.btn-gradient):not(.tile-card) {
+.card a:not(.btn):not(.btn-gradient):not(.tile-card):not(.lesson-link) {
   display: inline-block;
   min-height: 44px;
   padding: 12px 2px;
@@ -3414,3 +4185,661 @@ body {
   margin-left: 6px;
   vertical-align: middle;
 }
+
+/* -------------------------------------------------------------- onboard tiles -------------------------------------------------------------- */
+/* The Onboard journey's interactive cards — quick scenarios, the week task
+   capstone and the weekly check-in — borrow the home page course-tile look:
+   the Onboard hue carries the card, a gradient scrim keeps the white text
+   readable top to bottom, and the eyebrow becomes the pill badge the home
+   tiles wear. Interactive elements stay legible on the dark background:
+
+   .onboard-tile   – the card itself (uses the --onboard-hue variable)
+   .onboard-tile-pill – eyebrow/pill badge like .course-tile-path
+   .onboard-opt   – choice pills; chosen state fills solid white
+   .onboard-cta   – solid white CTA button
+   .onboard-feedback – right/wrong message under a scenario */
+
+.onboard-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px 18px 18px;
+  border-radius: var(--radius-lg);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+  background-color: hsl(var(--onboard-hue, 222) 55% 28%);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.onboard-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 24, 0.22) 0%,
+    rgba(10, 14, 24, 0.06) 30%,
+    rgba(10, 14, 24, 0.30) 65%,
+    rgba(10, 14, 24, 0.55) 100%
+  );
+}
+
+.onboard-tile:active {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.onboard-tile h2,
+.onboard-tile h3 {
+  color: #ffffff;
+  margin: 0;
+}
+
+.onboard-tile h2 {
+  font-size: var(--text-lg);
+  font-weight: 750;
+}
+
+.onboard-tile h3 {
+  font-size: var(--text-base);
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.onboard-tile label {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.onboard-tile .muted,
+.onboard-tile .char-count {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.onboard-tile-pill {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.onboard-tile .card-error {
+  background: #b3261e;
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius);
+}
+
+.onboard-opt {
+  width: 100%;
+  display: block;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  padding: 8px 12px;
+  margin-top: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+
+.onboard-opt:hover:not(:disabled),
+.onboard-opt:focus-visible {
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+.onboard-opt:active {
+  transform: translateY(1px);
+}
+
+.onboard-opt.is-chosen {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--navy);
+  font-weight: 750;
+}
+
+.onboard-note {
+  width: 100%;
+  margin-top: 6px;
+  font: inherit;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.onboard-note::placeholder {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.onboard-feedback {
+  margin: 10px 0 0;
+  font-weight: 650;
+  color: #c9f2ea;
+}
+
+.onboard-cta {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--navy);
+  font-size: var(--text-sm);
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 120ms ease;
+}
+
+.onboard-cta:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.onboard-cta:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+
+/* ================================================================
+   OLED black theme — surface fixes
+   The tokens at the top flip the whole app to a true-black canvas.
+   These rules re-anchor the few spots that hard-coded a light
+   surface or used a flipped token as a solid fill.
+   ================================================================ */
+
+/* Desktop backdrop: true black instead of the tinted light gradient. */
+body {
+  background: #000000;
+}
+
+/* Header date chip */
+.date-chip {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Course tiles (home picker): the badge stays dark on the tinted tile. */
+.course-tile-badge {
+  background: var(--navy-deep);
+}
+
+/* Hero cards: keep the dark gradient end (navy is now a light text tone). */
+.card-hero {
+  background: linear-gradient(155deg, var(--teal) 0%, var(--teal-fill) 45%, #16344a 100%);
+}
+
+.card-hero .eyebrow {
+  color: #b9e2e3;
+}
+
+/* Solid teal fills that carry white text keep the darker fill tone. */
+.btn-primary:hover {
+  background: var(--teal-fill);
+  filter: brightness(1.12);
+}
+
+.option-selected .option-index,
+.stage-dot.is-done,
+.lesson-row.is-done .lesson-index,
+.course-tab.is-active {
+  border-color: var(--teal-fill);
+  background: var(--teal-fill);
+}
+
+/* Orange hover keeps a dark-enough fill for white text. */
+.btn-earned:hover {
+  background: #c96a10;
+  color: #ffffff;
+}
+
+/* Chosen option/word chips on the black theme: light text, not navy. */
+.opt-card.is-chosen,
+.word-chip.is-used {
+  color: #ffffff;
+}
+
+/* Chips that deliberately stay white inside dark cards keep dark text. */
+.welcome-card.has-art .lesson-row.is-done.has-art .lesson-index,
+.welcome-card.has-art .opt-card.is-chosen .opt-letter,
+.welcome-card.has-art .order-row.is-ranked .order-pos,
+.welcome-card.has-art .track-knob,
+.onboard-opt.is-chosen,
+.onboard-cta {
+  color: #204058;
+}
+
+/* Light icon squares: dark translucent versions on the black theme. */
+.welcome-icon-burst {
+  background: rgba(19, 152, 155, 0.2);
+}
+
+.welcome-icon-confidence {
+  background: var(--orange-tint);
+}
+
+.welcome-icon-mission {
+  background: rgba(61, 110, 168, 0.25);
+  color: #9cc0ea;
+}
+
+.list-icon-earned,
+.pill-earned {
+  background: var(--orange-tint);
+}
+
+.badge-card.is-earned .badge-tile {
+  background: var(--orange-tint);
+}
+
+.brief-icon-why {
+  background: var(--orange-tint);
+}
+
+.brief-icon-done {
+  background: rgba(52, 198, 168, 0.2);
+  color: #6fe0bb;
+}
+
+.shelf-item.is-earned {
+  border-color: rgba(255, 171, 94, 0.5);
+  background: var(--orange-tint);
+}
+
+.tl-item.is-current .tl-card {
+  border-color: rgba(255, 171, 94, 0.5);
+  background: var(--orange-tint);
+}
+
+.tl-item.is-current .tl-state {
+  color: var(--orange-deep);
+}
+
+/* Tracks, pickers and install card that hard-coded a light fill */
+.track,
+.tl-meter {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.photo-drop {
+  background: var(--surface);
+}
+
+.install-card {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+/* The wide-screen header rule (>=900px) hard-codes a light bar; keep it black. */
+.appbar {
+  background: #000000;
+}
+
+/* Evidence note box and loading skeletons: dim translucent fills on black. */
+.evidence-card textarea {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.12) 40%,
+    rgba(255, 255, 255, 0.06) 80%
+  );
+}
+
+/* ------------------------------------------------- manager dashboard */
+
+.manager-page {
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
+.manager-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 18px 0;
+}
+
+.manager-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+}
+
+.manager-brand span {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.manager-logo {
+  display: block;
+  height: 84px;
+  width: auto;
+}
+
+@media (max-width: 600px) {
+  .manager-logo {
+    height: 56px;
+  }
+}
+
+.manager-brand .manager-tagline {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.manager-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 18px 64px;
+}
+
+.manager-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.manager-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--surface);
+}
+
+.manager-chip.is-active {
+  border-color: var(--teal);
+  color: var(--teal-deep);
+  background: var(--teal-tint);
+}
+
+.manager-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.manager-grid .card {
+  margin-bottom: 0;
+}
+
+.manager-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin: 6px 0 2px;
+}
+
+.manager-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34c6a8 0%, var(--teal) 60%, var(--teal-deep) 100%);
+}
+
+.manager-kv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 4px 0 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.manager-kv strong {
+  color: var(--navy);
+}
+
+.manager-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.manager-table th {
+  text-align: left;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.manager-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  color: var(--ink);
+}
+
+.manager-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.manager-table a {
+  color: var(--teal-deep);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.manager-scroll {
+  overflow-x: auto;
+}
+
+.manager-tag {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 650;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+  margin: 0 4px 4px 0;
+  white-space: nowrap;
+}
+
+.manager-diff {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.manager-diff li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.manager-diff-meta {
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.manager-empty {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  margin: 6px 0 0;
+}
+
+.manager-back {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--teal-deep);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: var(--text-sm);
+}
+
+.manager-topic {
+  margin-bottom: 10px;
+}
+
+/* Colour accents: programme cards carry their use-case hue (Forward red,
+   Rewind teal, Onboard blue, Sprint purple), stat tiles and accuracy figures
+   use the palette (teal → orange → red). */
+.manager-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: hsl(var(--tile-hue, 181) 75% 55%);
+}
+
+.manager-programme {
+  border-top: 4px solid hsl(var(--tile-hue, 181) 75% 55%);
+}
+
+.manager-programme .eyebrow {
+  color: hsl(var(--tile-hue, 181) 80% 72%);
+}
+
+.manager-programme .manager-bar-fill {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--tile-hue, 181) 70% 45%) 0%,
+    hsl(var(--tile-hue, 181) 85% 62%) 100%
+  );
+}
+
+.manager-tag {
+  background: hsl(var(--tile-hue, 181) 55% 20%);
+  color: hsl(var(--tile-hue, 181) 85% 75%);
+  border: 1px solid hsl(var(--tile-hue, 181) 55% 36%);
+}
+
+.manager-stat {
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 4px solid var(--teal);
+}
+
+.manager-stat.is-teal {
+  border-left-color: var(--teal);
+}
+
+.manager-stat.is-teal .stat-value {
+  color: var(--teal-deep);
+}
+
+.manager-stat.is-orange {
+  border-left-color: var(--orange);
+}
+
+.manager-stat.is-orange .stat-value {
+  color: var(--orange-deep);
+}
+
+.manager-stat.is-purple {
+  border-left-color: #8b5cf6;
+}
+
+.manager-stat.is-purple .stat-value {
+  color: #c4b5fd;
+}
+
+.manager-stat.is-blue {
+  border-left-color: #3b82f6;
+}
+
+.manager-stat.is-blue .stat-value {
+  color: #93c5fd;
+}
+
+.manager-acc {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.manager-acc.is-good {
+  background: rgba(19, 152, 155, 0.28);
+  color: var(--teal-deep);
+}
+
+.manager-acc.is-mid {
+  background: rgba(245, 130, 15, 0.24);
+  color: var(--orange-deep);
+}
+
+.manager-acc.is-low {
+  background: rgba(229, 36, 32, 0.26);
+  color: var(--red-deep);
+}
+
+.manager-acc.is-none {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-soft);
+}
+
+.manager-bar-fill.manager-tone-good {
+  background: linear-gradient(90deg, #2f8d8f 0%, var(--teal-deep) 100%);
+}
+
+.manager-bar-fill.manager-tone-mid {
+  background: linear-gradient(90deg, var(--orange) 0%, var(--orange-deep) 100%);
+}
+
+.manager-bar-fill.manager-tone-low {
+  background: linear-gradient(90deg, var(--red) 0%, var(--red-deep) 100%);
+}
+
+.manager-bar-fill.manager-tone-none {
+  background: rgba(255, 255, 255, 0.12);
+}
+

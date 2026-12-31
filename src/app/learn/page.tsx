@@ -36,11 +36,12 @@ export default async function LearnPage({
   // The course the learner is entering, when the link named one. If it is not
   // started yet, DailyChallengeScreen leads with the introduction — unless the
   // learner came from the lesson landing page (?start=1), which already presented
-  // the introduction and asked for the questions straight away.
+  // the introduction and asked for the questions straight away. Rewind courses
+  // have no WATCH step, so they never get the video introduction.
   const selected = courses?.courses.find((c) => c.programmeId === course);
   const showIntro = start !== "1";
   const intro =
-    selected && !selected.started && showIntro
+    selected && !selected.started && showIntro && selected.mode !== "rewind"
       ? {
           courseName: selected.programmeName,
           courseDescription: courseIntro(selected.programmeName, selected.description),

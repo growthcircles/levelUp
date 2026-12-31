@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import {
@@ -22,6 +24,8 @@ import type {
   Response,
 } from "../../lib/domain/question-types.ts";
 import { enqueueAnswer, enqueueComplete } from "../../lib/offline/queue.ts";
+import { topicImageFor } from "../../lib/content/sprint-course.ts";
+import { USE_CASE_ART } from "@/lib/content/usecase-catalogue.ts";
 import {
   ArrowLeftInlineIcon,
   BadgeCheckIcon,
@@ -78,10 +82,28 @@ export function DailyChallengeRunner({
   DailyChallenge,
   courseId,
   missionDue = false,
+  hasTry = true,
+  questionTopics,
+  hideBackLink = false,
+  mode,
 }: {
   DailyChallenge: ServedDailyChallenge;
   courseId?: string;
   missionDue?: boolean;
+  /** False when the course has no TRY activity (LevelUp Sprint): no TRY step after the questions. */
+  hasTry?: boolean;
+  /**
+   * LevelUp Sprint: question id → topic screen name. When given, each topic's
+   * picture and explanation is shown before that topic's first question.
+   */
+  questionTopics?: Record<string, string>;
+  /**
+   * True when a parent page already renders the "Back to lessons" link (the
+   * lesson page wraps the runner), so the runner does not repeat it.
+   */
+  hideBackLink?: boolean;
+  /** LevelUp Forward or Rewind mode: picks the landing-card hue for the question cards. */
+  mode?: "forward" | "rewind";
 }) {
   const [state, dispatch] = useReducer(reducer, DailyChallenge, (b) =>
     startSession({
@@ -94,6 +116,10 @@ export function DailyChallengeRunner({
     }),
   );
   const [elapsedMs, setElapsedMs] = useState<number | null>(null);
+  // LevelUp Sprint: topics whose picture-and-explanation screen has been shown
+  // in this session, so each topic screen appears before that topic's first
+  // question and not again for the rest of its questions.
+  const [shownTopics, setShownTopics] = useState<Record<string, true>>({});
   // Set once the DailyChallenge is reported as complete, so a re-render cannot repost.
   const completionPosted = useRef(false);
   // Guards against a double tap on the confidence buttons, which would send
@@ -111,6 +137,29 @@ export function DailyChallengeRunner({
   const q = currentQuestion(state);
   const total = state.questions.length;
   const done = answeredCount(state);
+
+  // Landing-card hue for the question cards. Sprint question flows (they carry
+  // topic screens) use the Sprint hue, matching their topic screens; lessons
+  // use the hue of their course mode's badge.
+  const { hue } = USE_CASE_ART[
+    questionTopics
+      ? "LevelUp Sprint"
+      : mode === "rewind"
+        ? "LevelUp Rewind"
+        : "LevelUp Forward"
+  ];
+  const artStyle = { "--tile-hue": String(hue) } as unknown as CSSProperties;
+
+  // LevelUp Sprint: show the topic's picture and explanation before the first
+  // question of that topic, so no question is asked before its learning
+  // content. Absent (no topic screens) for courses without one.
+  const qTopicName = q && questionTopics ? questionTopics[q.id] : undefined;
+  const qTopicScreen = qTopicName ? topicImageFor(qTopicName) : null;
+  const showTopicScreen =
+    state.phase !== "complete" &&
+    qTopicName !== undefined &&
+    qTopicScreen !== null &&
+    !shownTopics[qTopicName];
 
   // Per-type interaction data for the question screen.
   const fillBlankBody = q && q.questionType === "fill_blank" ? (q.body as FillBlankBody) : null;
@@ -271,14 +320,72 @@ export function DailyChallengeRunner({
     dispatch({ type: "advance" });
   }
 
+  // LevelUp Sprint: the picture and explanation for a topic appear before that
+  // topic's first question — and the next topic's screen appears once the
+  // previous topic's questions are done — so the lesson reads: topic screen →
+  // its questions → next topic screen → its questions. Continue reveals the
+  // questions.
+  if (showTopicScreen && qTopicName && qTopicScreen) {
+    const topicNames = questionTopics
+      ? [
+          ...new Set(
+            state.questions
+              .map((question) => questionTopics[question.id])
+              .filter((name): name is string => Boolean(name)),
+          ),
+        ]
+      : [];
+    const topicNumber = topicNames.indexOf(qTopicName) + 1;
+    return (
+      <main className="shell">
+        {hideBackLink ? null : (
+          <Link
+            className="course-back"
+            href={courseId ? `/courses/${courseId}/lessons` : "/home"}
+          >
+            <ArrowLeftInlineIcon size={15} /> Back to lessons
+          </Link>
+        )}
+        <section className="card welcome-card has-art" style={artStyle}>
+          <p className="eyebrow">
+            Topic{topicNumber > 0 ? ` ${topicNumber} of ${topicNames.length}` : ""}
+          </p>
+          <h1 className="welcome-title">{qTopicName}</h1>
+          <Image
+            className="topic-image"
+            src={qTopicScreen.src}
+            alt={qTopicScreen.alt}
+            width={1376}
+            height={768}
+            sizes="(max-width: 699px) 92vw, 428px"
+          />
+          <ul className="topic-explain">
+            {qTopicScreen.explanation.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="btn-gradient"
+            onClick={() => setShownTopics((prev) => ({ ...prev, [qTopicName]: true }))}
+          >
+            Continue
+          </button>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="shell">
-      <Link
-        className="course-back"
-        href={courseId ? `/courses/${courseId}/lessons` : "/home"}
-      >
-        <ArrowLeftInlineIcon size={15} /> Back to lessons
-      </Link>
+      {hideBackLink ? null : (
+        <Link
+          className="course-back"
+          href={courseId ? `/courses/${courseId}/lessons` : "/home"}
+        >
+          <ArrowLeftInlineIcon size={15} /> Back to lessons
+        </Link>
+      )}
       <header className="lesson-head">
         <p className="eyebrow">
           {state.isBaseline ? "Starting check" : q?.isRepeat ? "Quick Refresh" : "Today's Learning"}
@@ -304,7 +411,7 @@ export function DailyChallengeRunner({
       </header>
 
       {state.phase === "card" && q ? (
-        <section className="card">
+        <section className="card welcome-card has-art" style={artStyle}>
           {q.cardType === "video" ? (
             <>
               <p className="eyebrow">Before you answer</p>
@@ -337,7 +444,7 @@ export function DailyChallengeRunner({
               </p>
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn-gradient"
                 onClick={() => dispatch({ type: "dismiss_card" })}
               >
                 I have read it
@@ -348,7 +455,7 @@ export function DailyChallengeRunner({
       ) : null}
 
       {(state.phase === "question" || state.phase === "confidence") && q ? (
-        <section className="card">
+        <section className="card welcome-card has-art" style={artStyle}>
           {q.questionType === "single_choice" ? (
             <p className="qtype-pill">One answer</p>
           ) : q.questionType === "multi_choice" ? (
@@ -528,7 +635,7 @@ export function DailyChallengeRunner({
           {state.phase === "question" && q.questionType !== "single_choice" ? (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn-gradient"
               onClick={() => dispatch({ type: "confirm_selection" })}
               disabled={
                 (q.questionType === "multi_choice" && state.selectedIndices.length === 0) ||
@@ -552,7 +659,7 @@ export function DailyChallengeRunner({
       ) : null}
 
       {state.phase === "confidence" ? (
-        <section className="card">
+        <section className="card welcome-card has-art" style={artStyle}>
           <h2 style={{ fontSize: "var(--text-xl)" }}>How sure are you?</h2>
           <div className="conf-grid" role="group" aria-label="How sure are you?">
             {CONFIDENCE_LABELS.map((c) => {
@@ -565,7 +672,7 @@ export function DailyChallengeRunner({
                   onClick={() => chooseConfidence(c.value)}
                 >
                   <span className="conf-icon">
-                    <Icon size={26} />
+                    <Icon size={22} />
                   </span>
                   <strong>{c.label}</strong>
                   <span className="conf-hint">{c.hint}</span>
@@ -577,13 +684,13 @@ export function DailyChallengeRunner({
       ) : null}
 
       {state.phase === "submitting" ? (
-        <section className="card" aria-busy="true">
+        <section className="card welcome-card has-art" aria-busy="true" style={artStyle}>
           <p className="muted">Saving your answer…</p>
         </section>
       ) : null}
 
       {state.phase === "error" ? (
-        <section className="card card-error" role="alert">
+        <section className="card welcome-card has-art card-error" role="alert" style={artStyle}>
           <p>
             <span className="cross" aria-hidden="true">
               ✕
@@ -592,7 +699,7 @@ export function DailyChallengeRunner({
           </p>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn-gradient"
             onClick={() => dispatch({ type: "retry" })}
           >
             Try again
@@ -604,9 +711,10 @@ export function DailyChallengeRunner({
         <section
           className={
             state.feedback.correct
-              ? "card feedback-card is-correct"
-              : "card feedback-card is-wrong"
+              ? "card welcome-card has-art feedback-card is-correct"
+              : "card welcome-card has-art feedback-card is-wrong"
           }
+          style={artStyle}
         >
           <div className="verdict">
             <span
@@ -649,7 +757,7 @@ export function DailyChallengeRunner({
           <p>{state.feedback.explanation}</p>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn-gradient"
             onClick={handleAdvance}
             disabled={!canAdvance(state)}
           >
@@ -659,7 +767,7 @@ export function DailyChallengeRunner({
       ) : null}
 
       {state.phase === "offline_saved" ? (
-        <section className="card" role="status">
+        <section className="card welcome-card has-art" role="status" style={artStyle}>
           <div className="verdict">
             <span className="verdict-icon verdict-right" aria-hidden="true">
               <TickIcon size={18} />
@@ -671,7 +779,7 @@ export function DailyChallengeRunner({
           </p>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn-gradient"
             onClick={handleAdvance}
             disabled={!canAdvance(state)}
           >
@@ -686,6 +794,8 @@ export function DailyChallengeRunner({
           elapsedMs={elapsedMs ?? 0}
           courseId={courseId}
           missionDue={missionDue}
+          hasTry={hasTry}
+          hue={hue}
         />
       ) : null}
     </main>
@@ -697,11 +807,16 @@ function DailyChallengeComplete({
   elapsedMs,
   courseId,
   missionDue,
+  hasTry = true,
+  hue,
 }: {
   state: DailyChallengeState;
   elapsedMs: number;
   courseId?: string;
   missionDue?: boolean;
+  hasTry?: boolean;
+  /** Landing-card hue shared with the runner's question cards. */
+  hue: number;
 }) {
   const s = summarise(state);
   const seconds = Math.max(1, Math.round(elapsedMs / 1000));
@@ -719,7 +834,10 @@ function DailyChallengeComplete({
   const missionHref = course ? `/missions?course=${course}` : "/missions";
 
   return (
-    <section className="card">
+    <section
+      className="card welcome-card has-art"
+      style={{ "--tile-hue": String(hue) } as unknown as CSSProperties}
+    >
       <p className="eyebrow">DailyChallenge complete</p>
       {state.offline ? (
         <p>
@@ -748,15 +866,20 @@ function DailyChallengeComplete({
         </>
       )}
       {missionDue ? (
-        <a className="btn btn-primary" href={missionHref}>
+        <a className="btn-gradient" href={missionHref}>
           Go to your mission
         </a>
       ) : (
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <a className="btn btn-primary" href={tryHref}>
-            Continue to the TRY
-          </a>
-          <a className="btn btn-secondary" href={lessonsHref}>
+          {hasTry ? (
+            <a className="btn-gradient" href={tryHref}>
+              Continue to the TRY
+            </a>
+          ) : null}
+          <a
+            className={hasTry ? "btn btn-secondary" : "btn-gradient"}
+            href={lessonsHref}
+          >
             Back to lessons
           </a>
         </div>

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import type { CSSProperties } from "react";
 
+import { USE_CASE_ART } from "@/lib/content/usecase-catalogue.ts";
 import { ArrowInlineIcon, BadgeCheckIcon, QuestionIcon, WaveIcon } from "../ui/Icons.tsx";
 
 /** One assessment question, as served from the question bank (no answer attached). */
@@ -40,10 +42,15 @@ const CONFIDENCE_OPTIONS = [
 export function PostCourseAssessment({
   courseId,
   questions,
+  mode,
 }: {
   courseId: string;
   questions: AssessmentQuestion[];
+  /** LevelUp Forward or Rewind mode: picks the landing-card hue. */
+  mode?: "forward" | "rewind";
 }) {
+  const { hue } = USE_CASE_ART[mode === "rewind" ? "LevelUp Rewind" : "LevelUp Forward"];
+  const artStyle = { "--tile-hue": String(hue) } as unknown as CSSProperties;
   // Shuffle the display order once per question; selectedIndex stays canonical.
   const [orders] = useState<number[][]>(() =>
     questions.map((q) => {
@@ -123,7 +130,7 @@ export function PostCourseAssessment({
     const post = summary?.post ?? null;
     const diff = summary?.differencePoints ?? null;
     return (
-      <section className="card">
+      <section className="card welcome-card has-art" style={artStyle}>
         <p className="eyebrow">Post-course assessment complete</p>
         <h1 style={{ fontSize: "var(--text-2xl)", marginBottom: 12 }}>Your results</h1>
         <div className="stat-row" style={{ margin: "10px 0 14px" }}>
@@ -163,7 +170,7 @@ export function PostCourseAssessment({
 
   if (questions.length === 0) {
     return (
-      <section className="card">
+      <section className="card welcome-card has-art" style={artStyle}>
         <p className="eyebrow">Post-course assessment</p>
         <h1>No assessment for this course</h1>
         <Link className="btn-gradient" href={`/courses/${courseId}`}>
@@ -177,7 +184,7 @@ export function PostCourseAssessment({
   const question = questions[questionIndex];
   if (!question) {
     return (
-      <section className="card">
+      <section className="card welcome-card has-art" style={artStyle}>
         <p className="muted">No question.</p>
       </section>
     );
@@ -185,7 +192,7 @@ export function PostCourseAssessment({
   const order = orders[questionIndex] ?? question.options.map((_, i) => i);
 
   return (
-    <section className="card">
+    <section className="card welcome-card has-art" style={artStyle}>
       <p className="eyebrow">Post-course assessment</p>
       <h2 style={{ fontSize: "var(--text-2xl)", marginBottom: 8 }}>Post-course assessment</h2>
       <p className="muted">
@@ -233,7 +240,7 @@ export function PostCourseAssessment({
                   disabled={saving}
                 >
                   <span className="conf-icon">
-                    <Icon size={26} />
+                    <Icon size={22} />
                   </span>
                   <strong>{c.label}</strong>
                   <span className="conf-hint">{c.hint}</span>

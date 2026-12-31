@@ -8,6 +8,8 @@
 const INTROS: Record<string, string> = {
   "Essentials of Merchandising":
     "Welcome to Essentials of Merchandising. Watch the video below for an overview of this course and what you can learn.",
+  "Hospitality Onboarding":
+    "Welcome to the team! The next four weeks are your start with us — one gentle week at a time: welcome and our guest promise, your role and your week, the people around you, and your first 100 days.",
   "Giving Feedback Well":
     "Learn how to correct work without attacking the person, and how to give praise people remember. These skills help your team improve and keep respect at work.",
   "Communication That Lands":

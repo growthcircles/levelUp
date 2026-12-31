@@ -1,5 +1,7 @@
 import "server-only";
 
+import { gatesEnforced } from "../config/instance.ts";
+import { isSprintCourse } from "../content/sprint-course.ts";
 import type { SessionQuestion } from "../domain/lesson-session.ts";
 import type { QuestionBody } from "../domain/question-types.ts";
 import { createServiceClient } from "../supabase/service.ts";
@@ -23,6 +25,11 @@ export interface LessonSummary {
   completed: boolean;
   /** The lesson the learner is on: the first that is not yet complete. */
   active: boolean;
+  /**
+   * True when the lesson has nothing built yet (no published questions and no
+   * weekly tasks) — it stays inactive: shown as "Coming soon" and never opened.
+   */
+  inactive: boolean;
 }
 
 export interface LessonProgress {
@@ -42,7 +49,13 @@ export interface LessonTopicSummary {
   tryRequired: boolean;
   /** The topic's TRY activity has been submitted. */
   tryDone: boolean;
+  /** The id of the topic's TRY activity, when one exists. */
+  tryActivityId: string | null;
   completed: boolean;
+  /** True when the topic has no questions yet — kept inactive, shown "Coming soon". */
+  inactive: boolean;
+  /** The topic's practice questions, in order (LevelUp Sprint serves its lesson topic by topic). */
+  questionIds: string[];
 }
 
 /**
@@ -68,7 +81,8 @@ export async function loadLessonTopics(
     .select("id, subtopic_id")
     .eq("topic_id", topicId)
     .eq("is_assessment", false)
-    .in("subtopic_id", subIds);
+    .in("subtopic_id", subIds)
+    .order("sort_order", { ascending: true });
 
   const questionIds = (questions ?? []).map((q) => q.id as string);
   let attemptRows: Array<{ question_id: string }> = [];
@@ -116,14 +130,18 @@ export async function loadLessonTopics(
 
   // Have the day's questions been completed? A completed DailyChallenge for
   // the programme counts; the pre-course baseline marker sits in year 2000 and
-  // does not.
+  // does not. LevelUp Sprint does not use this day-level flag: its topics
+  // complete on their own questions, answered in one burst.
   let questionsDone = false;
   const { data: topicRow } = await db
     .from("topics")
-    .select("programme_id")
+    .select("programme_id, programme:programmes(name)")
     .eq("id", topicId)
     .maybeSingle();
   const programmeId = (topicRow?.programme_id as string | undefined) ?? null;
+  const programmeName =
+    (topicRow?.programme as unknown as { name?: string } | null)?.name ?? undefined;
+  const sprintTopics = isSprintCourse(programmeName);
   if (programmeId) {
     const { data: done } = await db
       .from("DailyChallenges")
@@ -143,15 +161,33 @@ export async function loadLessonTopics(
     const tryActivityId = tryBySub.get(s.id as string);
     const tryRequired = Boolean(tryActivityId);
     const tryDone = tryActivityId ? tryDoneIds.has(tryActivityId) : false;
+    // Sprint: a topic screen is complete once its own questions are answered
+    // (every question of the topic sits in the one lesson burst). Forward /
+    // Rewind keep the day-completed rule.
+    const topicQuestionsDone =
+      sprintTopics && ids.length > 0 && answered >= ids.length
+        ? true
+        : sprintTopics
+          ? false
+          : questionsDone;
     return {
       id: s.id as string,
       name: s.name as string,
       total: ids.length,
       answered,
-      questionsDone,
+      questionsDone: topicQuestionsDone,
       tryRequired,
+      tryActivityId: tryActivityId ?? null,
       tryDone,
-      completed: ids.length > 0 && questionsDone && (!tryRequired || tryDone),
+      // Production: a topic is only complete once its questions AND its TRY are
+      // done. The demo instance is gate-free: the questions alone complete it.
+      completed:
+        ids.length > 0 &&
+        topicQuestionsDone &&
+        (!gatesEnforced() || !tryRequired || tryDone),
+      // A topic with no questions has nothing built yet: kept inactive.
+      inactive: ids.length === 0,
+      questionIds: ids,
     };
   });
 }
@@ -193,6 +229,65 @@ export async function loadLessonProgress(
       .eq("is_assessment", false),
   ]);
 
+  const topicIds = (topics ?? []).map((t) => t.id as string);
+
+  // Subtopics and activities decide whether a question-less lesson (LevelUp
+  // Onboard's weekly welcome pages) is built, and its tasks drive progress.
+  const [{ data: subtopics }, { data: activities }] = await Promise.all([
+    topicIds.length
+      ? db.from("subtopics").select("id, topic_id").in("topic_id", topicIds)
+      : Promise.resolve({ data: [] as Array<{ id: string; topic_id: string }> }),
+    db
+      .from("activities")
+      .select("id, kind, subtopic_id")
+      .eq("programme_id", programmeId)
+      .eq("status", "published"),
+  ]);
+
+  const subtopicIdsByTopic = new Map<string, string[]>();
+  for (const s of subtopics ?? []) {
+    const topicId = s.topic_id as string;
+    const list = subtopicIdsByTopic.get(topicId);
+    if (list) list.push(s.id as string);
+    else subtopicIdsByTopic.set(topicId, [s.id as string]);
+  }
+  const taskIdsBySubtopic = new Map<string, string[]>();
+  for (const a of activities ?? []) {
+    if (!a.subtopic_id) continue;
+    const list = taskIdsBySubtopic.get(a.subtopic_id as string);
+    if (list) list.push(a.id as string);
+    else taskIdsBySubtopic.set(a.subtopic_id as string, [a.id as string]);
+  }
+  const taskIdsByTopic = new Map<string, string[]>();
+  for (const [topicId, subIds] of subtopicIdsByTopic) {
+    taskIdsByTopic.set(
+      topicId,
+      subIds.flatMap((subId) => taskIdsBySubtopic.get(subId) ?? []),
+    );
+  }
+  const allTaskIds = [...taskIdsBySubtopic.values()].flat();
+  const [tryDone, showDone] = allTaskIds.length
+    ? await Promise.all([
+        db
+          .from("try_submissions")
+          .select("activity_id")
+          .eq("learner_id", learnerId)
+          .in("activity_id", allTaskIds),
+        db
+          .from("show_submissions")
+          .select("activity_id")
+          .eq("learner_id", learnerId)
+          .in("activity_id", allTaskIds),
+      ])
+    : [
+        { data: [] as Array<{ activity_id: string }> },
+        { data: [] as Array<{ activity_id: string }> },
+      ];
+  const doneTaskIds = new Set<string>([
+    ...(tryDone.data ?? []).map((r) => r.activity_id as string),
+    ...(showDone.data ?? []).map((r) => r.activity_id as string),
+  ]);
+
   const questionIds = (questions ?? []).map((q) => q.id as string);
 
   const [attemptsResult, statesResult] = questionIds.length
@@ -227,27 +322,55 @@ export async function loadLessonProgress(
   }
 
   const base = (topics ?? []).map((topic) => {
-    const ids = byTopic.get(topic.id as string) ?? [];
-    const answered = ids.filter((id) => answeredIds.has(id)).length;
-    const mastered = ids.filter((id) => masteredIds.has(id)).length;
+    const topicId = topic.id as string;
+    const ids = byTopic.get(topicId) ?? [];
+    if (ids.length > 0) {
+      const answered = ids.filter((id) => answeredIds.has(id)).length;
+      const mastered = ids.filter((id) => masteredIds.has(id)).length;
+      return {
+        id: topicId,
+        name: topic.name as string,
+        total: ids.length,
+        answered,
+        mastered,
+        inactive: false,
+        completed: answered >= ids.length,
+      };
+    }
+
+    // No quiz questions: a week of the onboarding welcome journey. Its tasks
+    // (the weekly TRY and the capstone) are the progress; without subtopics
+    // or tasks the lesson has nothing built yet and stays inactive
+    // (Essentials of Merchandising builds only its first lesson).
+    const taskIds = taskIdsByTopic.get(topicId) ?? [];
+    const hasSubtopic = (subtopicIdsByTopic.get(topicId)?.length ?? 0) > 0;
+    const done = taskIds.filter((id) => doneTaskIds.has(id)).length;
     return {
-      id: topic.id as string,
+      id: topicId,
       name: topic.name as string,
-      total: ids.length,
-      answered,
-      mastered,
-      // A topic with no questions cannot be completed, so it is never "done".
-      completed: ids.length > 0 && answered >= ids.length,
+      total: taskIds.length,
+      answered: done,
+      mastered: done,
+      inactive: taskIds.length === 0 && !hasSubtopic,
+      completed: taskIds.length > 0 && done >= taskIds.length,
     };
   });
 
-  const firstIncomplete = base.findIndex((lesson) => !lesson.completed);
-  const activeIndex =
-    firstIncomplete === -1 ? Math.max(0, base.length - 1) : firstIncomplete;
+  // The current lesson is the first ACTIVE lesson not yet complete; inactive
+  // lessons are skipped, and when every active lesson is complete the last
+  // active lesson stays current.
+  const firstIncomplete = base.findIndex(
+    (lesson) => !lesson.inactive && !lesson.completed,
+  );
+  const lastActiveIndex = base.reduce(
+    (last, lesson, index) => (lesson.inactive ? last : index),
+    0,
+  );
+  const activeIndex = firstIncomplete === -1 ? lastActiveIndex : firstIncomplete;
 
   const lessons: LessonSummary[] = base.map((lesson, index) => ({
     ...lesson,
-    active: index === activeIndex,
+    active: !lesson.inactive && index === activeIndex,
   }));
 
   return { courseName, lessons };

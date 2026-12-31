@@ -38,6 +38,22 @@ export const LESSON_INTROS_FORWARD: Record<string, string> = {
     "You will learn how to change your presentation for each person, lead with business results, and show value before price.",
   "Handle Objections & Close":
     "This topic covers common B2B objections, how to answer them with value, and ways to move deals to a decision.",
+  "Meet Relivon Rapid 650":
+    "Relivon Rapid 650 is the newest addition to the Relivon range: a paracetamol 650 mg effervescent tablet that dissolves in a glass of water in about 30 seconds. In this topic we'll look at what it is and how it differs from standard tablets.",
+  "Packs & Variants":
+    "Relivon Rapid 650 comes in three packs: a 10-tablet lemon carton, a 20-tablet lemon tube and a 20-tablet orange tube. In this topic we'll look at each pack and who it suits.",
+  "Displaying & Merchandising":
+    "Where the pack sits decides whether shoppers notice it. In this topic we'll look at where Relivon Rapid 650 belongs on the shelf, the POSM that supports it and how to keep the display right.",
+  "Competitors & Pricing":
+    "Shoppers compare us with other pain relief brands. In this topic we'll compare Relivon Rapid 650 on price with Competitors A, B and C, and see why our pack is the best value.",
+  "Welcome to the Company":
+    "Welcome to the team! In this first topic we'll meet the company — who we are, our vision, mission and values, and what great hospitality looks like every day.",
+  "What Success Looks Like":
+    "This week is about your role: what you are responsible for, how your work is measured, and what success looks like on every shift.",
+  "Your Stakeholders":
+    "You will work with many people — guests, your team, other departments and suppliers. In this topic we'll map who they are and how to work with them well.",
+  "Your First 100 Days":
+    "This final topic looks ahead to your first 100 days: how your check-ins with your manager work, and how to set goals and ask for feedback.",
 };
 
 /** Rewind (reinforcement) topic introductions – frames the learner as having already
@@ -65,6 +81,14 @@ export const LESSON_INTROS_REWIND: Record<string, string> = {
     "Remember presenting to different people? This round revisits changing value for each one: money proof for the finance person, results for the user, risk reduction for IT.",
   "Handle Objections & Close":
     "You heard 'too expensive' and 'we are busy' in training. Let us revisit answering with value, confirming how they decide, and moving to a close.",
+  "Wear the Right PPE":
+    "You covered PPE in your safety induction. Let's revisit it: what to wear for every task, when to check it, and what to do when a piece is damaged or missing.",
+  "Spot and Report Hazards":
+    "In your induction you learned to spot hazards. This round refreshes it: walk your aisle, spot spills, trips and blocked routes, and report them the right way.",
+  "Equipment & Emergency Ready":
+    "Remember the emergency basics from your training? This round revisits safe equipment use, your nearest exits, the assembly point and the first-aid point.",
+  "Build Safety Habits":
+    "During your induction you learned about near-misses. Let's revisit the daily habits that keep the warehouse safe: check, report and fix as you work.",
 };
 
 /**
@@ -72,7 +96,7 @@ export const LESSON_INTROS_REWIND: Record<string, string> = {
  * These introduce the lesson (not its subtopics) before the subtopic list.
  */
 export const LESSON_OVERVIEWS: Record<string, string> = {
-  "Managing Our Shelves":
+  "Managing Our Products":
     "This lesson brings our shelves to life: how our products are arranged, what shoppers see first, and how to keep the shelf ready for them.",
   "Managing Our Stocks":
     "This lesson covers how we check, restock, and manage the stock that feeds your shelves.",
@@ -86,6 +110,24 @@ export const LESSON_OVERVIEWS: Record<string, string> = {
     "This lesson covers getting the van loaded with what you need before you start.",
   "Sell on the Spot":
     "This lesson covers selling to customers on the spot: how to present products and close deals fast.",
+  "Launch Week — Relivon Rapid 650":
+    "This one-week sprint gets you launch-ready on Relivon Rapid 650: the product, its packs, how to display it and how it wins on price.",
+  "PPE in the Warehouse":
+    "This week refreshes the PPE you wear every shift — hi-vis, safety boots and gloves — and when to check it.",
+  "Spotting Hazards":
+    "This week revisits how to spot hazards in your aisle and report them before they cause harm.",
+  "Equipment & Emergency":
+    "This week refreshes safe equipment use and what to do in an emergency — exits, assembly point and first aid.",
+  "Safety Habits":
+    "This week revisits the daily safety habits: reporting near-misses and keeping your area safe every shift.",
+  "Welcome to the Team":
+    "Week 1 is a gentle start: who we are, the promise we make to every guest, and the people who will look after you as you settle in.",
+  "Your Role & Your Week":
+    "Week 2 is about your role: what a great day looks like for you, and how we will support you to get there.",
+  "The People Around You":
+    "Week 3 is about the people you will work with every day — your team, the kitchen and housekeeping crews, maintenance and suppliers.",
+  "Your First 100 Days":
+    "Week 4 looks ahead: your first 100 days, your check-ins with your manager and your capstone plan.",
 };
 
 /**

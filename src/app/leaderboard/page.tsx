@@ -1,12 +1,15 @@
+import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
 
 import { currentLearner, localDateIn } from "../../lib/auth/session.ts";
 import { learnerHeaderProps } from "../../lib/auth/header-props.ts";
 import { loadLearnerHome } from "../../lib/services/learner-home.ts";
 import { loadLeaderboard } from "../../lib/services/leaderboard.ts";
+import { BRAND_TEAL_HUE } from "../../lib/design/brand.ts";
 import { AppHeader } from "../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../components/learner/BottomNav.tsx";
 import { BadgeArt } from "../../components/learner/BadgeArt.tsx";
+import { LeaderboardCourseSelect } from "../../components/learner/LeaderboardCourseSelect.tsx";
 import {
   FlameIcon,
   MedalIcon,
@@ -22,15 +25,21 @@ import {
  * learner who opted out is removed from the public list but still sees their own
  * position (5.8.6).
  */
-export default async function LeaderboardPage() {
+export default async function LeaderboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ course?: string }>;
+}) {
   const learner = await currentLearner();
   if (!learner) redirect("/login");
 
-  const home = await loadLearnerHome(
-    learner.learnerId,
-    localDateIn(learner.timezone),
-  );
-  const board = await loadLeaderboard(learner);
+  const { course } = await searchParams;
+
+  const today = localDateIn(learner.timezone);
+  const home = await loadLearnerHome(learner.learnerId, today);
+  const board = await loadLeaderboard(learner, { programmeId: course ?? null });
+  // Common pages carry the brand teal, not a course use-case hue.
+  const artStyle = { "--tile-hue": String(BRAND_TEAL_HUE) } as unknown as CSSProperties;
 
   const isListed = board.you
     ? board.top.some((row) => row.rank === board.you?.rank && row.points === board.you?.points)
@@ -49,7 +58,12 @@ export default async function LeaderboardPage() {
           every week, so what counts is this week.
         </p>
 
-        <section className="card card-flat">
+        <LeaderboardCourseSelect
+          courses={board.courses}
+          selectedProgrammeId={board.selectedProgrammeId}
+        />
+
+        <section className="card welcome-card has-art" style={artStyle}>
           <div className="card-head-icon">
             <h2 style={{ fontSize: "var(--text-lg)" }}>Top of the week</h2>
             <span className="head-icon">
@@ -94,7 +108,7 @@ export default async function LeaderboardPage() {
         </section>
 
         {board.you && !isListed ? (
-          <section className="card card-flat">
+          <section className="card welcome-card has-art" style={artStyle}>
             <div className="row-between">
               <span>
                 <strong>Your position</strong>
@@ -111,7 +125,7 @@ export default async function LeaderboardPage() {
         ) : null}
 
         {home && home.badgeCatalogue.length > 0 ? (
-          <section className="card card-flat">
+          <section className="card welcome-card has-art" style={artStyle}>
             <div className="row-between" style={{ marginBottom: 12 }}>
               <h2 style={{ fontSize: "var(--text-base)", marginBottom: 0 }}>
                 Badges

@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import type { CSSProperties } from "react";
+
+import { USE_CASE_ART, type UseCaseBadge } from "@/lib/content/usecase-catalogue.ts";
 
 interface TryActivityView {
   id: string;
@@ -26,11 +29,23 @@ export function TryActivity({
   courseId,
   activity,
   alreadySubmitted,
+  mode,
+  badge,
+  lessonId,
 }: {
   courseId: string;
   activity: TryActivityView | null;
   alreadySubmitted: boolean;
+  /** LevelUp Forward or Rewind mode: fallback for the landing-card hue. */
+  mode?: "forward" | "rewind";
+  /** The course's use case (Forward / Rewind / Onboard / Sprint): picks the hue. */
+  badge?: UseCaseBadge;
+  /** The lesson (topic) id this TRY belongs to, when known. */
+  lessonId?: string | null;
 }) {
+  const { hue } =
+    USE_CASE_ART[badge ?? (mode === "rewind" ? "LevelUp Rewind" : "LevelUp Forward")];
+  const artStyle = { "--tile-hue": String(hue) } as unknown as CSSProperties;
   const [status, setStatus] = useState<string | null>(null);
   const [issue, setIssue] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -40,7 +55,7 @@ export function TryActivity({
 
   if (!activity) {
     return (
-      <section className="card">
+      <section className="card welcome-card has-art" style={artStyle}>
         <p className="eyebrow">TRY</p>
         <h1>No TRY activity for this course</h1>
         <Link className="btn-gradient" href={`/courses/${courseId}`}>
@@ -81,20 +96,23 @@ export function TryActivity({
   };
 
   if (done) {
+    const backHref = lessonId
+      ? `/courses/${courseId}/lessons/${lessonId}`
+      : `/courses/${courseId}`;
     return (
-      <section className="card">
+      <section className="card welcome-card has-art" style={artStyle}>
         <p className="eyebrow">TRY complete</p>
         <h1 style={{ fontSize: "var(--text-2xl)", marginBottom: 10 }}>Thank you</h1>
         <p className="muted">Your TRY response has been saved.</p>
-        <Link className="btn-gradient" href={`/courses/${courseId}`}>
-          Back to the course
+        <Link className="btn-gradient" href={backHref}>
+          {lessonId ? "Back to the lesson" : "Back to the course"}
         </Link>
       </section>
     );
   }
 
   return (
-    <section className="card">
+    <section className="card welcome-card has-art" style={artStyle}>
       <p className="eyebrow">TRY</p>
       <h1 style={{ fontSize: "var(--text-2xl)", marginBottom: 10 }}>{activity.title}</h1>
       <p className="muted" style={{ marginBottom: 16 }}>{activity.instructions}</p>
@@ -129,7 +147,7 @@ export function TryActivity({
         ))}
       </div>
 
-      <label htmlFor="try-note" style={{ fontWeight: 750, color: "var(--navy)" }}>
+      <label htmlFor="try-note" style={{ fontWeight: 750 }}>
         Anything to add? (optional)
       </label>
       <textarea

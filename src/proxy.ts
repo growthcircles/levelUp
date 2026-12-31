@@ -23,7 +23,7 @@ const PROTECTED_PREFIXES = [
   "/home",
   "/learn",
   "/missions",
-  "/progress",
+  "/scenarios",
   "/profile",
   "/badges",
   "/leaderboard",

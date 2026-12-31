@@ -162,14 +162,47 @@ export async function listLearnerCourses(
   // between the day view (started) and the welcome overview (not started).
   const startedSet = new Set<string>();
   if (programmeIds.length > 0) {
-    const { data: attempts } = await db
-      .from("attempts")
-      .select("question:questions!inner(programme_id)")
-      .eq("learner_id", learnerId)
-      .in("question.programme_id", programmeIds)
-      .limit(500);
-    for (const row of attempts ?? []) {
+    const [attemptsResult, triesResult, showsResult, reflectionsResult] =
+      await Promise.all([
+        db
+          .from("attempts")
+          .select("question:questions!inner(programme_id)")
+          .eq("learner_id", learnerId)
+          .in("question.programme_id", programmeIds)
+          .limit(500),
+        db
+          .from("try_submissions")
+          .select("activity:activities(programme_id)")
+          .eq("learner_id", learnerId)
+          .limit(500),
+        db
+          .from("show_submissions")
+          .select("activity:activities(programme_id)")
+          .eq("learner_id", learnerId)
+          .limit(500),
+        db
+          .from("reflections")
+          .select("enrolment:enrolments(programme_id)")
+          .eq("learner_id", learnerId)
+          .limit(500),
+      ]);
+    for (const row of attemptsResult.data ?? []) {
       const programmeId = (row.question as unknown as { programme_id?: string })
+        ?.programme_id;
+      if (programmeId) startedSet.add(programmeId);
+    }
+    // Engagement without questions (LevelUp Onboard): a completed task or a
+    // check-in counts as started too.
+    for (const row of [
+      ...(triesResult.data ?? []),
+      ...(showsResult.data ?? []),
+    ]) {
+      const programmeId = (row.activity as unknown as { programme_id?: string })
+        ?.programme_id;
+      if (programmeId) startedSet.add(programmeId);
+    }
+    for (const row of reflectionsResult.data ?? []) {
+      const programmeId = (row.enrolment as unknown as { programme_id?: string })
         ?.programme_id;
       if (programmeId) startedSet.add(programmeId);
     }

@@ -8,6 +8,7 @@
  * `getQuestionsForGrading`, which the grade path calls on the server.
  */
 
+import { gatesEnforced } from "../config/instance.ts";
 import { addDays } from "../domain/calendar.ts";
 import { constructBurst } from "../domain/selection.ts";
 import { applyAttempt, initialState } from "../domain/spacing.ts";
@@ -71,6 +72,13 @@ export interface ServeOptions {
    * behaviour (AC-15).
    */
   programmeId?: string;
+  /**
+   * A pre-ordered bank for a new burst (LevelUp Sprint): the whole lesson's
+   * questions, grouped by topic screen, in topic order. When given, the burst
+   * is built from this list instead of spaced selection — no per-topic cap and
+   * no survey baseline. An existing burst for today is still resumed as-is.
+   */
+  questionOrder?: string[];
 }
 
 export interface AnswerInput {
@@ -146,7 +154,12 @@ export async function serveBurst(
     ? enrolments.filter((e) => e.programmeId === opts.programmeId)
     : enrolments;
 
-  const open = openEnrolments(scoped, opts.today);
+  let open = openEnrolments(scoped, opts.today);
+  // The demo instance is gate-free: a cohort's dates never lock a learner out,
+  // so every enrolment in scope stays open. Production enforces the window.
+  if (open.length === 0 && !gatesEnforced()) {
+    open = scoped;
+  }
   if (open.length === 0) {
     return {
       kind: "no_access",
@@ -192,29 +205,48 @@ export async function serveBurst(
       };
     }
 
-    const isFirstEver = !(await repo.hasCompletedAnyBurst(learnerId, programmeIds));
-    // The first DailyChallenge a learner ever takes is the pre-survey / baseline. It
-    // measures where they start, awards nothing, and writes no scheduling
-    // state — so after it they are done for the day, and the first lesson
-    // opens the next day.
-    isBaseline = isFirstEver;
+    const byId = new Map(candidates.map((c) => [c.question.id, c]));
 
-    const topicCount = await repo.countTopics(programmeIds);
-    const plan = constructBurst(candidates, {
-      DailyChallengeSize: primary.DailyChallengeSize,
-      today: opts.today,
-      probeGapDays: primary.probeGapDays,
-      firstBurst: isFirstEver,
-      topicCount,
-      random,
-      repeatQuestionIds: await repo.getWrongAnswersByConfidence(learnerId),
-    });
+    // Why each item is on the burst: drives points, accuracy and retention.
+    let planItems: Array<{
+      questionId: string;
+      slot: "due" | "new" | "probe" | "practice" | "repeat";
+    }>;
+    if (opts.questionOrder && opts.questionOrder.length > 0) {
+      // A pre-ordered bank (LevelUp Sprint): every question of the lesson in
+      // the given order — each topic screen's questions together — with no
+      // spaced selection, no per-topic cap and no survey baseline. The runner
+      // shows a topic's picture and explanation before its questions, so the
+      // order here is the learning order.
+      planItems = opts.questionOrder
+        .filter((questionId) => byId.has(questionId))
+        .map((questionId) => ({ questionId, slot: "new" as const }));
+      isBaseline = false;
+    } else {
+      const isFirstEver = !(await repo.hasCompletedAnyBurst(learnerId, programmeIds));
+      // The first DailyChallenge a learner ever takes is the pre-survey / baseline. It
+      // measures where they start, awards nothing, and writes no scheduling
+      // state — so after it they are done for the day, and the first lesson
+      // opens the next day.
+      isBaseline = isFirstEver;
 
-    if (plan.items.length === 0) {
+      const topicCount = await repo.countTopics(programmeIds);
+      const plan = constructBurst(candidates, {
+        DailyChallengeSize: primary.DailyChallengeSize,
+        today: opts.today,
+        probeGapDays: primary.probeGapDays,
+        firstBurst: isFirstEver,
+        topicCount,
+        random,
+        repeatQuestionIds: await repo.getWrongAnswersByConfidence(learnerId),
+      });
+      planItems = plan.items;
+    }
+
+    if (planItems.length === 0) {
       return { kind: "nothing_to_serve", reason: "Selection produced no items" };
     }
 
-    const byId = new Map(candidates.map((c) => [c.question.id, c]));
     const created = await repo.createBurst({
       learnerId,
       localDate: opts.today,
@@ -225,7 +257,7 @@ export async function serveBurst(
     DailyChallengeId = created.id;
 
     const presentations = await repo.getPresentations(
-      plan.items.map((i) => i.questionId),
+      planItems.map((i) => i.questionId),
     );
     const optionCountById = new Map(
       presentations.map((p) => [
@@ -236,7 +268,7 @@ export async function serveBurst(
       ]),
     );
 
-    items = plan.items.map((item, position) => {
+    items = planItems.map((item, position) => {
       const cand = byId.get(item.questionId);
       const optionCount = optionCountById.get(item.questionId) ?? 3;
       return {

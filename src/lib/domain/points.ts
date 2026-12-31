@@ -17,4 +17,6 @@ export const POINT_RULES = {
   missionAccepted: 10,
   /** Finishing every topic in a course. */
   courseComplete: 25,
+  /** A scenario card answered correctly on the first try. */
+  scenarioCorrect: 5,
 } as const;

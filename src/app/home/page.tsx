@@ -1,40 +1,31 @@
 // UNIQUE_MARKER_12345
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { CSSProperties } from "react";
 
 import { currentLearner, localDateIn } from "../../lib/auth/session.ts";
 import { listLearnerCourses } from "../../lib/services/learner-courses.ts";
-import { selectDemoCourses } from "../../lib/content/demo-course.ts";
-import { DEMO_COURSES } from "../../lib/content/demo-catalogue.ts";
+import { homeTiles } from "../../lib/content/home-tiles.ts";
+import { isDemoInstance } from "../../lib/config/instance.ts";
 import { learnerHeaderProps } from "../../lib/auth/header-props.ts";
 import { AppHeader } from "../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../components/learner/BottomNav.tsx";
 
-/** A deterministic hue per course so every card reads as its own colour. */
-function courseHue(name: string): number {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
-  return Math.abs(h) % 360;
-}
-
 /**
- * Home: the course catalogue.
+ * Home: the course picker.
  *
- * The demo shows four courses. Only Essentials of Merchandising is built, so its
- * card opens the course; the other three are shown without detail. The list is fixed in
- * lib/content/demo-catalogue.ts rather than read from the learner's enrolments,
- * so every sign in lands here on the same four cards.
+ * The demo instance shows the four fixed use-case tiles
+ * (lib/content/usecase-catalogue.ts). Production instead lists the courses the
+ * learner is enrolled on. Both render the same tile design, built by
+ * lib/content/home-tiles.ts.
  */
 export default async function HomePage() {
   const learner = await currentLearner();
   if (!learner) redirect("/login");
 
   const today = localDateIn(learner.timezone);
-  // The one built course, resolved to the programme the learner is enrolled on,
-  // so its card can open the flow. The other cards need no database row.
   const courses = await listLearnerCourses(learner.learnerId, today);
-  const builtCourses = courses ? selectDemoCourses(courses.courses) : [];
-  const builtCourse = builtCourses[0];
+  const tiles = homeTiles(isDemoInstance(), courses);
 
   // The greeting carries the learner's name, so the header keeps only the date.
   const headerProps = { ...learnerHeaderProps(learner, null), greeting: "" };
@@ -50,70 +41,76 @@ export default async function HomePage() {
           These are the courses assigned to you. Tap a course to begin.
         </p>
 
-        <section className="course-picker" aria-label="Your courses">
-          {DEMO_COURSES.map((course) => {
-            const hue = courseHue(course.name);
-            // Darkened stops keep the white title and % above 4.5 contrast
-            // on every hue, including the yellows.
-            const gradient = `linear-gradient(160deg, hsl(${hue} 58% 26%), hsl(${hue} 52% 32%))`;
+        {tiles.length === 0 ? (
+          <section className="card card-flat">
+            <h2>No courses yet</h2>
+            <p className="muted">
+              Your courses will appear here once your manager assigns them.
+            </p>
+          </section>
+        ) : (
+          <section className="course-picker" aria-label="Your courses">
+            {tiles.map((tile) => {
+              // With artwork, the image sits on its own layer behind a darkening
+              // filter (see .course-tile.has-art in globals.css) so the white
+              // badge, title and progress bar stay readable on every picture.
+              // Without artwork the darkened hue gradient carries the tile.
+              const tileStyle = (
+                tile.art
+                  ? {
+                      "--tile-hue": String(tile.hue),
+                      "--tile-art": `url(${tile.art})`,
+                    }
+                  : {
+                      "--tile-hue": String(tile.hue),
+                      background: `linear-gradient(160deg, hsl(${tile.hue} 58% 26%), hsl(${tile.hue} 52% 32%))`,
+                    }
+              ) as unknown as CSSProperties;
+              const tileClass = tile.art ? "course-tile has-art" : "course-tile";
 
-            // Only the merchandising course is linked/activable; the others are
-            // visible and colourful but non‑clickable.
-            if (course.key === "merchandising" || course.key === "b2b-sales") {
-              const bc = courses?.courses.find((c) => c.programmeName === course.name);
-              const total = Math.max(1, bc?.programmeWorkingDays ?? 10);
-              const progress = bc?.started
-                ? Math.min(
-                    100,
-                    Math.max(0, Math.round((bc.dayOfProgramme / total) * 100)),
-                  )
-                : 0;
+              if (tile.href) {
+                return (
+                  <Link
+                    key={tile.key}
+                    href={tile.href}
+                    className={tileClass}
+                    style={tileStyle}
+                    aria-label={`${tile.name}, ${tile.badge}, ${tile.progress}% complete`}
+                  >
+                    <span className="course-tile-path">{tile.badge}</span>
+                    <span className="course-tile-name">{tile.name}</span>
+                    {tile.resume ? (
+                      <span className="course-tile-resume">{tile.resume}</span>
+                    ) : null}
+                    <span className="course-tile-progress" aria-hidden="true">
+                      <span className="course-tile-bar">
+                        <span
+                          className="course-tile-bar-fill"
+                          style={{ width: `${tile.progress}%` }}
+                        />
+                      </span>
+                      <span className="course-tile-pct">{tile.progress}%</span>
+                    </span>
+                  </Link>
+                );
+              }
+
+              // Demo tiles that are not built yet: visible and colourful, but
+              // not linked.
               return (
-                <Link
-                  key={course.key}
-                  href={bc ? `/courses/${bc.programmeId}` : "/home"}
-                  className="course-tile"
-                  style={{ background: gradient }}
-                  aria-label={`${course.name}, ${course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}, ${progress}% complete`}
+                <div
+                  key={tile.key}
+                  className={tileClass}
+                  style={{ ...tileStyle, pointerEvents: "none" }}
+                  aria-label={`${tile.name}, ${tile.badge}`}
                 >
-                  <span className="course-tile-path">
-                    {course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}
-                  </span>
-                  <span className="course-tile-name">{course.name}</span>
-                  {bc?.started ? (
-                    <span className="course-tile-resume">
-                      Day {bc.dayOfProgramme} · Continue where you left off
-                    </span>
-                  ) : null}
-                  <span className="course-tile-progress" aria-hidden="true">
-                    <span className="course-tile-bar">
-                      <span
-                        className="course-tile-bar-fill"
-                        style={{ width: `${progress}%` }}
-                      />
-                    </span>
-                    <span className="course-tile-pct">{progress}%</span>
-                  </span>
-                </Link>
+                  <span className="course-tile-path">{tile.badge}</span>
+                  <span className="course-tile-name">{tile.name}</span>
+                </div>
               );
-            }
-
-            // Other courses: visible and colourful, but not linked.
-            return (
-              <div
-                key={course.key}
-                className="course-tile"
-                style={{ background: gradient, pointerEvents: "none" }}
-                aria-label={`${course.name}, ${course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}`}
-              >
-                <span className="course-tile-path">
-                  {course.path === "forward" ? "LevelUp Forward" : "LevelUp Rewind"}
-                </span>
-                <span className="course-tile-name">{course.name}</span>
-              </div>
-            );
-          })}
-        </section>
+            })}
+          </section>
+        )}
       </main>
       <BottomNav current="home" />
     </>

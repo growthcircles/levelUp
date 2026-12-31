@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { currentAdmin } from "../../../../lib/auth/admin.ts";
 import { createServiceClient } from "../../../../lib/supabase/service.ts";
+import { isDemoInstance } from "../../../../lib/config/instance.ts";
 
 /**
  * Reset a demo learner's progress so the next presentation starts clean
@@ -14,6 +15,10 @@ import { createServiceClient } from "../../../../lib/supabase/service.ts";
 const DEMO_MOBILE = "+966501234567";
 
 export async function POST(request: Request): Promise<NextResponse> {
+  if (!isDemoInstance()) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   const admin = await currentAdmin();
   if (!admin) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { currentLearner } from "../../../../lib/auth/session.ts";
 import { createServiceClient } from "../../../../lib/supabase/service.ts";
 import { EVIDENCE_BUCKET } from "../../../../lib/evidence/policy.ts";
+import { isDemoInstance } from "../../../../lib/config/instance.ts";
 
 /**
  * Reset demo progress (owner decision, Dec 2026).
@@ -14,6 +15,10 @@ import { EVIDENCE_BUCKET } from "../../../../lib/evidence/policy.ts";
  * are never touched.
  */
 export async function POST(): Promise<NextResponse> {
+  if (!isDemoInstance()) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   const learner = await currentLearner();
   if (!learner) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
@@ -72,6 +77,7 @@ export async function POST(): Promise<NextResponse> {
     ["show_submissions", "learner_id"],
     ["assessment_attempts", "learner_id"],
     ["video_completions", "learner_id"],
+    ["reflections", "learner_id"],
   ];
   for (const [table, column] of cleanup) {
     const { error } = await service.from(table).delete().eq(column, learnerId);

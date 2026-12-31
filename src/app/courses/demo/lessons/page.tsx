@@ -4,8 +4,11 @@ import { currentLearner } from "../../../../lib/auth/session.ts";
 import { listLearnerCourses } from "../../../../lib/services/learner-courses.ts";
 import { selectDemoCourses } from "../../../../lib/content/demo-course.ts";
 import { localDateIn } from "../../../../lib/domain/orgtime.ts";
+import { isDemoInstance } from "../../../../lib/config/instance.ts";
 
 export default async function DemoLessonsPage() {
+  if (!isDemoInstance()) redirect("/home");
+
   const learner = await currentLearner();
   if (!learner) redirect("/login");
 

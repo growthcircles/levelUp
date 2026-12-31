@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { currentLearner, localDateIn } from "../../../../lib/auth/session.ts";
 import { listLearnerCourses } from "../../../../lib/services/learner-courses.ts";
 import { loadAssessmentQuestions } from "../../../../lib/services/assessments.ts";
+import { isSprintCourse } from "../../../../lib/content/sprint-course.ts";
+import { isOnboardCourse } from "../../../../lib/content/onboard-course.ts";
 import { learnerHeaderProps } from "../../../../lib/auth/header-props.ts";
 import { AppHeader } from "../../../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../../../components/learner/BottomNav.tsx";
@@ -33,13 +35,26 @@ export default async function PostAssessmentPage({
   // another programme.
   if (!course) notFound();
 
+  // Image-only Sprint courses have no post-course assessment. LevelUp
+  // Onboard is not a course with a post-course assessment. LevelUp Rewind is
+  // a refresher and has no post-course assessment either.
+  if (isSprintCourse(course.programmeName)) {
+    redirect(`/courses/${id}/lessons`);
+  }
+  if (isOnboardCourse(course.programmeName)) {
+    redirect(`/courses/${id}/welcome`);
+  }
+  if (course.mode === "rewind") {
+    redirect(`/courses/${id}/lessons`);
+  }
+
   const questions = await loadAssessmentQuestions(id);
 
   return (
     <>
       <AppHeader {...learnerHeaderProps(learner, null)} />
       <main className="shell">
-        <PostCourseAssessment courseId={id} questions={questions} />
+        <PostCourseAssessment courseId={id} questions={questions} mode={course.mode} />
       </main>
       <BottomNav current="home" courseId={id} />
     </>

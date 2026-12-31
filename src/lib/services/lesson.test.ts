@@ -98,6 +98,44 @@ describe("serve: payload safety (AC-12, AC-54)", () => {
   });
 });
 
+describe("serve: pre-ordered bank (LevelUp Sprint)", () => {
+  it("serves the whole bank in the given order and never as a survey baseline", async () => {
+    const repo = repoWithBank(16);
+    const order = Array.from({ length: 16 }, (_, i) => `q${15 - i}`);
+    const result = await serveBurst(repo, "l1", {
+      today: MON,
+      random: () => 0.5,
+      questionOrder: order,
+    });
+    assert.equal(result.kind, "served");
+    if (result.kind !== "served") return;
+
+    // The bank is 16 questions but DailyChallengeSize is 8 and the per-topic
+    // cap is 2: neither applies to a pre-ordered lesson, and the first burst
+    // is not turned into a baseline survey.
+    assert.equal(result.DailyChallenge.isBaseline, false);
+    assert.deepEqual(
+      result.DailyChallenge.questions.map((q: ServedQuestion) => q.id),
+      order,
+    );
+  });
+
+  it("drops ids that are not published candidates", async () => {
+    const repo = repoWithBank(16);
+    const result = await serveBurst(repo, "l1", {
+      today: MON,
+      random: () => 0.5,
+      questionOrder: ["q3", "not-a-question", "q0"],
+    });
+    assert.equal(result.kind, "served");
+    if (result.kind !== "served") return;
+    assert.deepEqual(
+      result.DailyChallenge.questions.map((q: ServedQuestion) => q.id),
+      ["q3", "q0"],
+    );
+  });
+});
+
 describe("serve: one DailyChallenge per local date (AC-07)", () => {
   it("refuses a second DailyChallenge on the same day after completion", async () => {
     const repo = repoWithBank();

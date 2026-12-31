@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import type { CSSProperties } from "react";
 
 import { ArrowInlineIcon, QuestionIcon, WaveIcon, BadgeCheckIcon } from "../ui/Icons.tsx";
+import { USE_CASE_ART } from "@/lib/content/usecase-catalogue.ts";
 
 /** One assessment question, as served from the question bank (no answer attached). */
 export interface AssessmentQuestion {
@@ -38,6 +40,8 @@ export function PreCourseAssessment({
   questions: AssessmentQuestion[];
 }) {
   const isRewind = mode === "rewind";
+  const badge = isRewind ? "LevelUp Rewind" : "LevelUp Forward";
+  const { hue } = USE_CASE_ART[badge];
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [waitingForConfidence, setWaitingForConfidence] = useState(false);
@@ -98,23 +102,30 @@ export function PreCourseAssessment({
   if (finished) {
     return (
       <main className="shell">
-        <p className="eyebrow">{isRewind ? "Refresher check" : "Pre-course assessment"}</p>
-        <h1>{isRewind ? "Refresher check" : "Pre-course assessment"}</h1>
-        <p>
-          <strong>You have now unlocked the first lesson.</strong>
-        </p>
-        <p className="muted">
-          {isRewind
-            ? "Your refresher check is done. It does not affect points or your streak."
-            : "Your starting check is done. It does not affect points or your streak."}
-        </p>
-        <Link
-          href={firstLessonId ? `/courses/${courseId}/lessons/${firstLessonId}` : `/courses/${courseId}/lessons`}
-          className="btn-gradient"
+        <section
+          className="card welcome-card has-art"
+          style={{ "--tile-hue": String(hue) } as unknown as CSSProperties}
         >
-          Start the first lesson
-          <ArrowInlineIcon size={18} />
-        </Link>
+          <p className="eyebrow">{isRewind ? "Refresher check" : "Pre-course assessment"}</p>
+          <h1 className="welcome-title">
+            {isRewind ? "Refresher check" : "Pre-course assessment"}
+          </h1>
+          <p className="lede">
+            <strong>You have now unlocked the first lesson.</strong>
+          </p>
+          <p className="muted">
+            {isRewind
+              ? "Your refresher check is done. It does not affect points or your streak."
+              : "Your starting check is done. It does not affect points or your streak."}
+          </p>
+          <Link
+            href={firstLessonId ? `/courses/${courseId}/lessons/${firstLessonId}` : `/courses/${courseId}/lessons`}
+            className="btn-gradient"
+          >
+            Start the first lesson
+            <ArrowInlineIcon size={18} />
+          </Link>
+        </section>
       </main>
     );
   }
@@ -122,16 +133,21 @@ export function PreCourseAssessment({
   if (questions.length === 0) {
     return (
       <main className="shell">
-        <p className="eyebrow">{isRewind ? "Refresher check" : "Pre-course assessment"}</p>
-        <h1>No assessment for this course</h1>
-        <p className="muted">There are no assessment questions yet.</p>
-        <Link
-          href={firstLessonId ? `/courses/${courseId}/lessons/${firstLessonId}` : `/courses/${courseId}/lessons`}
-          className="btn-gradient"
+        <section
+          className="card welcome-card has-art"
+          style={{ "--tile-hue": String(hue) } as unknown as CSSProperties}
         >
-          Start the first lesson
-          <ArrowInlineIcon size={18} />
-        </Link>
+          <p className="eyebrow">{isRewind ? "Refresher check" : "Pre-course assessment"}</p>
+          <h1 className="welcome-title">No assessment for this course</h1>
+          <p className="muted">There are no assessment questions yet.</p>
+          <Link
+            href={firstLessonId ? `/courses/${courseId}/lessons/${firstLessonId}` : `/courses/${courseId}/lessons`}
+            className="btn-gradient"
+          >
+            Start the first lesson
+            <ArrowInlineIcon size={18} />
+          </Link>
+        </section>
       </main>
     );
   }
@@ -147,7 +163,8 @@ export function PreCourseAssessment({
 
   return (
     <main className="shell">
-      <section className="card">
+      <section className="card welcome-card has-art"
+                style={{ "--tile-hue": String(hue) } as unknown as CSSProperties}>
         <p className="eyebrow">{isRewind ? "Refresher check" : "Pre-course assessment"}</p>
         <h2>{isRewind ? "Refresher check" : "Pre-course assessment"}</h2>
         <p className="muted">
@@ -197,7 +214,7 @@ export function PreCourseAssessment({
                     disabled={saving}
                   >
                     <span className="conf-icon">
-                      <Icon size={26} />
+                      <Icon size={22} />
                     </span>
                     <strong>{c.label}</strong>
                     <span className="conf-hint">{c.hint}</span>

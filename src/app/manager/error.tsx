@@ -15,5 +15,5 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  return <ScreenError error={error} reset={reset} what="your progress" />;
+  return <ScreenError error={error} reset={reset} what="the team dashboard" />;
 }

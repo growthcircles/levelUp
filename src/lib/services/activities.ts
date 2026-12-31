@@ -20,6 +20,8 @@ export interface ActivityView {
   instructions: string;
   checklist: string[] | null;
   issueOptions: string[] | null;
+  /** The topic (subtopic) this activity belongs to, when it is week-scoped. */
+  subtopicId: string | null;
 }
 
 export async function loadActivities(
@@ -28,7 +30,7 @@ export async function loadActivities(
 ): Promise<ActivityView[]> {
   const { data } = await db
     .from("activities")
-    .select("id, kind, title, instructions, checklist, issue_options")
+    .select("id, kind, title, instructions, checklist, issue_options, subtopic_id")
     .eq("programme_id", programmeId)
     .eq("status", "published");
 
@@ -39,6 +41,7 @@ export async function loadActivities(
     instructions: a.instructions as string,
     checklist: (a.checklist as string[] | null) ?? null,
     issueOptions: (a.issue_options as string[] | null) ?? null,
+    subtopicId: (a.subtopic_id as string | null) ?? null,
   }));
 
   // TRY first, then SHOW, so the course hub lists them in journey order.
@@ -201,4 +204,26 @@ export async function hasShowSubmission(
     .limit(1)
     .maybeSingle();
   return Boolean(data);
+}
+
+/**
+ * Get the lesson (topic) id that an activity belongs to, via its subtopic.
+ * Returns null if the activity has no subtopic or the chain is broken.
+ */
+export async function activityLessonId(
+  activityId: string,
+  db: Db = createServiceClient(),
+): Promise<string | null> {
+  const { data: activity } = await db
+    .from("activities")
+    .select("subtopic_id")
+    .eq("id", activityId)
+    .maybeSingle();
+  if (!activity?.subtopic_id) return null;
+  const { data: sub } = await db
+    .from("subtopics")
+    .select("topic_id")
+    .eq("id", activity.subtopic_id)
+    .maybeSingle();
+  return (sub?.topic_id as string) ?? null;
 }

@@ -3,6 +3,9 @@ import { notFound, redirect } from "next/navigation";
 
 import { currentLearner, localDateIn } from "../../../../lib/auth/session.ts";
 import { listLearnerCourses } from "../../../../lib/services/learner-courses.ts";
+import { loadLessonProgress } from "../../../../lib/services/learner-lessons.ts";
+import { isSprintCourse } from "../../../../lib/content/sprint-course.ts";
+import { isOnboardCourse } from "../../../../lib/content/onboard-course.ts";
 import { learnerHeaderProps } from "../../../../lib/auth/header-props.ts";
 import { AppHeader } from "../../../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../../../components/learner/BottomNav.tsx";
@@ -33,6 +36,14 @@ export default async function CourseWelcomePage({
   // another programme.
   if (!course) notFound();
 
+  const progress = await loadLessonProgress(learner.learnerId, id);
+  const lessons =
+    progress?.lessons.map((lesson) => ({
+      name: lesson.name,
+      inactive: lesson.inactive,
+    })) ?? [];
+  const firstLessonId = progress?.lessons?.[0]?.id ?? null;
+
   return (
     <>
       <AppHeader {...learnerHeaderProps(learner, null)} />
@@ -42,6 +53,10 @@ export default async function CourseWelcomePage({
           courseName={course.programmeName}
           started={course.started}
           mode={course.mode}
+          lessons={lessons}
+          firstLessonId={firstLessonId}
+          imageOnly={isSprintCourse(course.programmeName)}
+          onboard={isOnboardCourse(course.programmeName)}
         />
       </main>
       <BottomNav current="home" courseId={id} />

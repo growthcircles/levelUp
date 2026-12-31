@@ -4,6 +4,8 @@ import { currentLearner, localDateIn } from "../../../../lib/auth/session.ts";
 import { listLearnerCourses } from "../../../../lib/services/learner-courses.ts";
 import { loadLessonProgress } from "../../../../lib/services/learner-lessons.ts";
 import { loadAssessmentQuestions } from "../../../../lib/services/assessments.ts";
+import { isSprintCourse } from "../../../../lib/content/sprint-course.ts";
+import { isOnboardCourse } from "../../../../lib/content/onboard-course.ts";
 import { learnerHeaderProps } from "../../../../lib/auth/header-props.ts";
 import { AppHeader } from "../../../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../../../components/learner/BottomNav.tsx";
@@ -32,6 +34,19 @@ export default async function PreCoursePage({
   // A learner who is not on this course gets nothing, never a peek at another
   // programme.
   if (!course) notFound();
+
+  // Image-only Sprint courses have no pre-course assessment. LevelUp
+  // Onboard is a step-by-step journey routed via the welcome screen.
+  // LevelUp Rewind is a refresher — questions, TRY and SHOW only.
+  if (isSprintCourse(course.programmeName)) {
+    redirect(`/courses/${id}/lessons`);
+  }
+  if (isOnboardCourse(course.programmeName)) {
+    redirect(`/courses/${id}/welcome`);
+  }
+  if (course.mode === "rewind") {
+    redirect(`/courses/${id}/lessons`);
+  }
 
   const progress = await loadLessonProgress(learner.learnerId, id);
   const firstLessonId = progress?.lessons?.[0]?.id ?? null;

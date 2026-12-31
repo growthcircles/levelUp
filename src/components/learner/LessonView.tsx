@@ -27,6 +27,9 @@ export function LessonView({
   DailyChallengeId,
   isBaseline,
   answered,
+  hasTry = true,
+  questionTopics,
+  mode,
 }: {
   courseId: string;
   lesson: LessonSummary;
@@ -34,13 +37,32 @@ export function LessonView({
   DailyChallengeId: string;
   isBaseline: boolean;
   answered?: Record<string, { correct: boolean; confidence: Confidence }>;
+  /** False for courses with no TRY activity: no "Continue to the TRY" step. */
+  hasTry?: boolean;
+  /** LevelUp Sprint: question id → topic screen name, for the topic screens. */
+  questionTopics?: Record<string, string>;
+  /** LevelUp Forward or Rewind mode, passed through for the landing-card hue. */
+  mode?: "forward" | "rewind";
 }) {
+  // Sprint serves its whole lesson — every topic — in one burst; other lessons
+  // keep the day's question cap.
   const DailyChallenge: ServedDailyChallenge = {
     DailyChallengeId,
     isBaseline,
-    questions: questions.slice(0, DAY_QUESTION_LIMIT),
+    questions: questionTopics ? questions : questions.slice(0, DAY_QUESTION_LIMIT),
     ...(answered ? { answered } : {}),
   };
 
-  return <DailyChallengeRunner DailyChallenge={DailyChallenge} courseId={courseId} />;
+  return (
+    <DailyChallengeRunner
+      DailyChallenge={DailyChallenge}
+      courseId={courseId}
+      hasTry={hasTry}
+      questionTopics={questionTopics}
+      mode={mode}
+      // The lesson page (which wraps LessonIntro) already renders the
+      // "Back to lessons" link above the card; do not repeat it inside.
+      hideBackLink
+    />
+  );
 }

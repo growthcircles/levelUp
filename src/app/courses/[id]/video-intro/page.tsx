@@ -2,6 +2,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { currentLearner, localDateIn } from "../../../../lib/auth/session.ts";
 import { listLearnerCourses } from "../../../../lib/services/learner-courses.ts";
+import { isSprintCourse } from "../../../../lib/content/sprint-course.ts";
+import { isOnboardCourse } from "../../../../lib/content/onboard-course.ts";
 import { learnerHeaderProps } from "../../../../lib/auth/header-props.ts";
 import { AppHeader } from "../../../../components/learner/AppHeader.tsx";
 import { BottomNav } from "../../../../components/learner/BottomNav.tsx";
@@ -31,6 +33,20 @@ export default async function CourseVideoIntroPage({
   // A learner who is not on this course gets the full page, never a peek at
   // another programme.
   if (!course) notFound();
+
+  // Image-only courses (LevelUp Sprint) have no intro video. LevelUp Onboard
+  // has no intro video either, but it is a step-by-step journey and is
+  // routed through the welcome screen. LevelUp Rewind has no WATCH step at
+  // all — questions, TRY and SHOW only.
+  if (isSprintCourse(course.programmeName)) {
+    redirect(`/courses/${id}/lessons`);
+  }
+  if (isOnboardCourse(course.programmeName)) {
+    redirect(`/courses/${id}/welcome`);
+  }
+  if (course.mode === "rewind") {
+    redirect(`/courses/${id}/lessons`);
+  }
 
   return (
     <>

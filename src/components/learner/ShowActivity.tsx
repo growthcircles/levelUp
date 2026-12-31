@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import type { CSSProperties } from "react";
+
+import { USE_CASE_ART, type UseCaseBadge } from "@/lib/content/usecase-catalogue.ts";
 
 interface ShowActivityView {
   id: string;
@@ -29,11 +32,20 @@ export function ShowActivity({
   courseId,
   activity,
   alreadySubmitted,
+  mode,
+  badge,
 }: {
   courseId: string;
   activity: ShowActivityView | null;
   alreadySubmitted: boolean;
+  /** LevelUp Forward or Rewind mode: fallback for the landing-card hue. */
+  mode?: "forward" | "rewind";
+  /** The course's use case (Forward / Rewind / Onboard / Sprint): picks the hue. */
+  badge?: UseCaseBadge;
 }) {
+  const { hue } =
+    USE_CASE_ART[badge ?? (mode === "rewind" ? "LevelUp Rewind" : "LevelUp Forward")];
+  const artStyle = { "--tile-hue": String(hue) } as unknown as CSSProperties;
   const items = activity?.checklist ?? [];
   const [responses, setResponses] = useState<Array<Response | null>>(() =>
     items.map(() => null),
@@ -115,7 +127,7 @@ export function ShowActivity({
 
   if (!activity) {
     return (
-      <section className="card">
+      <section className="card welcome-card has-art" style={artStyle}>
         <p className="eyebrow">SHOW</p>
         <h1>No SHOW activity for this course</h1>
         <Link className="btn-gradient" href={`/courses/${courseId}`}>
@@ -127,7 +139,7 @@ export function ShowActivity({
 
   if (done) {
     return (
-      <section className="card">
+      <section className="card welcome-card has-art" style={artStyle}>
         <p className="eyebrow">SHOW complete</p>
         <h1 style={{ fontSize: "var(--text-2xl)", marginBottom: 10 }}>Thank you</h1>
         <p className="muted">Your SHOW evidence has been saved.</p>
@@ -139,7 +151,7 @@ export function ShowActivity({
   }
 
   return (
-    <section className="card">
+    <section className="card welcome-card has-art" style={artStyle}>
       <p className="eyebrow">SHOW</p>
       <h1 style={{ fontSize: "var(--text-2xl)", marginBottom: 10 }}>{activity.title}</h1>
       <p className="muted" style={{ marginBottom: 16 }}>{activity.instructions}</p>
@@ -168,7 +180,7 @@ export function ShowActivity({
         The first three checks must be Yes. The last can be Not applicable if there was no difference to report.
       </p>
 
-      <label htmlFor="show-note" style={{ fontWeight: 750, color: "var(--navy)" }}>
+      <label htmlFor="show-note" style={{ fontWeight: 750 }}>
         Anything to add? (optional)
       </label>
       <textarea

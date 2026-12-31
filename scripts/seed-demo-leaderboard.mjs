@@ -33,6 +33,53 @@ if (demoError || !demo) {
   process.exit(1);
 }
 
+/** Find a programme and its latest cohort, so peers can be enrolled on it. */
+async function programmeAndCohort(name) {
+  const { data: programme } = await service
+    .from("programmes")
+    .select("id")
+    .eq("name", name)
+    .maybeSingle();
+  if (!programme) return null;
+  const { data: cohort } = await service
+    .from("cohorts")
+    .select("id")
+    .eq("programme_id", programme.id)
+    .order("start_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return { id: programme.id, cohortId: cohort?.id ?? null };
+}
+
+const MERCH = await programmeAndCohort("Essentials of Merchandising");
+if (!MERCH) {
+  console.error("Essentials of Merchandising not found. Run seed-demo.mjs first.");
+  process.exit(1);
+}
+const SPRINT = await programmeAndCohort("Pharma Sales Launch");
+
+/** Put a demo peer on a course so the per-course board has a field. */
+async function ensureEnrolment(learnerId, programme, expectedDays) {
+  if (!programme?.cohortId) return;
+  const { data: existing } = await service
+    .from("enrolments")
+    .select("id")
+    .eq("cohort_id", programme.cohortId)
+    .eq("learner_id", learnerId)
+    .maybeSingle();
+  if (existing?.id) return;
+  const { error } = await service.from("enrolments").insert({
+    cohort_id: programme.cohortId,
+    programme_id: programme.id,
+    learner_id: learnerId,
+    status: "active",
+    calendar_days: [7, 1, 2, 3, 4],
+    expected_days: expectedDays,
+    location_snapshot: demo.primary_location_id ?? null,
+  });
+  if (error) throw new Error(`enrolment ${learnerId}: ${error.message}`);
+}
+
 const DEMO_LEARNERS = [
   { mobile: "+966509900001", name: "Faisal Al Harbi", display: "Faisal A.", points: 310, badges: ["first_burst", "streak_7", "five_mastered"] },
   { mobile: "+966509900002", name: "Noura Al Otaibi", display: "Noura A.", points: 285, badges: ["first_burst", "perfect_week"] },
@@ -77,7 +124,7 @@ async function ensureLearner(row) {
 
 const now = new Date().toISOString();
 
-for (const row of DEMO_LEARNERS) {
+for (const [index, row] of DEMO_LEARNERS.entries()) {
   const id = await ensureLearner(row);
 
   // Reset this demo learner's points and badges, then add the showcase values.
@@ -88,12 +135,16 @@ for (const row of DEMO_LEARNERS) {
     learner_id: id,
     source_type: "DailyChallenge_complete",
     source_id: randomUUID(),
+    programme_id: MERCH.id,
     base_points: row.points,
     awarded_at: now,
     provisional: false,
     multiplier: 1,
   });
   if (pointsError) throw new Error(`points for ${row.mobile}: ${pointsError.message}`);
+
+  // Peers appear on the same course board, so enrol them on it.
+  await ensureEnrolment(id, MERCH, 10);
 
   if (row.badges.length > 0) {
     const { error: badgeError } = await service.from("learner_badges").insert(
@@ -106,6 +157,24 @@ for (const row of DEMO_LEARNERS) {
     );
     if (badgeError) throw new Error(`badges for ${row.mobile}: ${badgeError.message}`);
   }
+  // Give the first four peers a Sprint board too, so the new course's
+  // leaderboard is populated for demos.
+  if (SPRINT && index < 4) {
+    const sprintPoints = 90 - index * 15;
+    const { error: sprintError } = await service.from("points_ledger").insert({
+      learner_id: id,
+      source_type: "DailyChallenge_complete",
+      source_id: randomUUID(),
+      programme_id: SPRINT.id,
+      base_points: sprintPoints,
+      awarded_at: now,
+      provisional: false,
+      multiplier: 1,
+    });
+    if (sprintError) throw new Error(`sprint points for ${row.mobile}: ${sprintError.message}`);
+    await ensureEnrolment(id, SPRINT, 5);
+  }
+
   console.log(`  ${row.display} · ${row.points} pts · ${row.badges.length} badges`);
 }
 
@@ -122,6 +191,7 @@ const { error: demoPointsError } = await service.from("points_ledger").insert({
   learner_id: demo.id,
   source_type: "DailyChallenge_complete",
   source_id: DEMO_SOURCE_ID,
+  programme_id: MERCH.id,
   base_points: 170,
   awarded_at: now,
   provisional: false,

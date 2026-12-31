@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 
 import { currentLearner, localDateIn } from "../../../lib/auth/session.ts";
 import { LIMITS, rateLimit } from "../../../lib/auth/rate-limit.ts";
+import { isDemoInstance } from "../../../lib/config/instance.ts";
+import { clearTodaysChallengeForDemo } from "../../../lib/services/demo-gates.ts";
 import { serveBurst } from "../../../lib/services/lesson.ts";
 import { SupabaseLessonRepository } from "../../../lib/services/supabase-lesson-repo.ts";
-import { createServiceClient } from "../../../lib/supabase/service.ts";
 
 /**
  * Serve today's DailyChallenge.
@@ -43,6 +44,14 @@ export async function POST(request: Request): Promise<NextResponse> {
     const url = new URL(request.url);
     const course = url.searchParams.get("course") ?? undefined;
 
+    // The demo instance is gate-free: the once-per-day gate is lifted, so a
+    // completed challenge for today is cleared before serving (a presenter can
+    // run the day as often as needed). Production keeps the gate and returns
+    // already_completed below.
+    if (isDemoInstance()) {
+      await clearTodaysChallengeForDemo(learner.learnerId, today, course);
+    }
+
     let result: Awaited<ReturnType<typeof serveBurst>>;
     try {
       result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
@@ -52,30 +61,6 @@ export async function POST(request: Request): Promise<NextResponse> {
       // keeps the first learner of a new deployment from seeing an error.
       console.error("serve DailyChallenge failed, retrying once", firstError);
       await new Promise((resolve) => setTimeout(resolve, 400));
-      result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
-    }
-
-    // DEMO_UNLIMITED=1 lifts the once-per-day gate for presentations only:
-    // clear ONLY today's challenge (items and attempts first —
-    // they key off the challenge id). Earlier history is KEPT so the course
-    // stays marked "started" — wiping it re-triggered the whole first-visit
-    // flow (welcome, video, pre-course) on every refresh (owner review).
-    if (result.kind === "already_completed" && process.env.DEMO_UNLIMITED === "1") {
-      const service = createServiceClient();
-      const { data: rows } = await service
-        .from("DailyChallenges")
-        .select("id")
-        .eq("learner_id", learner.learnerId)
-        .eq("local_date", today.toISOString().slice(0, 10));
-      for (const row of rows ?? []) {
-        await service.from("DailyChallenge_items").delete().eq("DailyChallenge_id", row.id);
-        await service.from("attempts").delete().eq("DailyChallenge_id", row.id);
-      }
-      await service
-        .from("DailyChallenges")
-        .delete()
-        .eq("learner_id", learner.learnerId)
-        .eq("local_date", today.toISOString().slice(0, 10));
       result = await serveBurst(repo, learner.learnerId, { today, programmeId: course });
     }
 
